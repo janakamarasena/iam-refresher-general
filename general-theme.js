@@ -1,0 +1,3 @@
+function phaseColor(phase){return document.documentElement.dataset.theme==='light'?({1:'#345d9d',2:'#7952a8',3:'#985420',4:'#226d60',5:'#96416b',6:'#5d6176'}[phase.id]||phase.color):phase.color}
+function updateThemeButton(){const light=document.documentElement.dataset.theme==='light';$('theme-toggle').textContent=light?'☾ Dark':'☼ Light';$('theme-toggle').setAttribute('aria-label','Switch to '+(light?'dark':'light')+' theme');const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',light?'#f5f4f0':'#101523')}
+function applyTheme(theme,persist=true){document.documentElement.dataset.theme=theme;if(persist){try{localStorage.setItem('iam-refresher-theme-v1',theme)}catch(e){}}updateThemeButton();render()}

@@ -1,0 +1,2 @@
+function verificationHTML(resource){const v=resource.verification;if(!v)return '';return '<div class="verification-note"><span class="pill '+(v.status.includes('Expired')?'p2':'')+'">'+esc(v.status)+'</span><span>Checked '+v.checked+'</span><p>'+esc(v.note)+'</p></div>';}
+function reviewNotes(item){if(!item.reviewNotes?.length)return '';return '<section class="current-notes"><h4>Design considerations</h4><ul>'+item.reviewNotes.map(n=>'<li>'+esc(n.replace(/^Current-source correction: /,'').replace('genuinely changed','changed'))+'</li>').join('')+'</ul></section>';}
