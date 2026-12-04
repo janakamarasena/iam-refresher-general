@@ -18,28 +18,28 @@ function boot(storage=new Map()){
  const storage=new Map([['iam-comeback-v1',untouchedConference]]);
  let a=boot(storage);
  assert.equal(a.run('mode'),'critical');assert.equal(a.run('topic'),'all');
- assert.equal(a.run('all.filter(permitted).length'),28);
+ assert.equal(a.run('all.filter(permitted).length'),29);
  assert(!a.element('content').innerHTML.includes('IIW Crash Course'));
- a.click({topic:'wallets'});const n=a.run('all.filter(permitted).length');assert(n>0&&n<28);
+ a.click({topic:'wallets'});const n=a.run('all.filter(permitted).length');assert(n>0&&n<29);
  a.click({open:'p05'});assert(!a.element('details-p05').hidden);
  assert(a.element('content').innerHTML.includes('brief-ci2'));
  a.click({complete:'p05'});assert.equal(a.run('state.done.p05'),true);
  a.listeners.input({target:{dataset:{note:'p05'},value:'same note across views'}});
  a.click({topic:'all'});assert.equal(a.run('state.notes.p05'),'same note across views');
- a.click({mode:'integrated'});assert.equal(a.run('all.filter(permitted).length'),34);
- a.click({mode:'full'});assert.equal(a.run('all.filter(permitted).length'),38);
- a.click({view:'frontier'});assert(a.element('content').innerHTML.includes('22 of 22 topics'));
+ a.click({mode:'integrated'});assert.equal(a.run('all.filter(permitted).length'),35);
+ a.click({mode:'full'});assert.equal(a.run('all.filter(permitted).length'),39);
+ a.click({view:'frontier'});assert(a.element('content').innerHTML.includes('24 of 24 topics'));
  assert(!a.element('content').innerHTML.includes('Event relevance'));
  assert.equal(a.run('tracked.some(i=>i.id.startsWith("f-"))'),false);
- a.click({frontierCategory:'Wallets & privacy'});assert(a.element('content').innerHTML.includes('6 of 22 topics'));
- a.click({frontierReset:'1'});assert(a.element('content').innerHTML.includes('22 of 22 topics'));
+ a.click({frontierCategory:'Wallets & privacy'});assert(a.element('content').innerHTML.includes('6 of 24 topics'));
+ a.click({frontierReset:'1'});assert(a.element('content').innerHTML.includes('24 of 24 topics'));
  assert(!a.element('content').innerHTML.includes('id="frontier-category"'));assert(!a.element('content').innerHTML.includes('Start with six'));
  a.click({briefJump:'ca5'});assert.equal(a.run('view'),'roadmap');assert(a.run("opened.has('p28')&&opened.has('ca5')"));
  assert(a.element('content').innerHTML.includes('never sees the original')||a.element('content').innerHTML.includes('original user'));
- a.click({mode:'full'});a.click({view:'resources'});assert.equal(a.run('allowedResources().length'),99);
+ a.click({mode:'full'});a.click({view:'resources'});assert.equal(a.run('allowedResources().length'),110);
  assert.equal((a.element('content').innerHTML.match(/★ KEY READING/g)||[]).length,Object.values(data.resources).filter(r=>r.must).length);
  a.click({mode:'critical'});a.click({view:'roadmap'});
- a.run("query='predicate nonexistxyz';render()");assert(a.element('content').innerHTML.includes('No matching learning items'));
+ a.run("query='predicate nonexistxyz';render()");assert(a.element('content').innerHTML.includes('No matching topics'));
  a.run("query='';render()");
  for(const v of ['resources','changelog','frontier','usecases']){a.click({view:v});assert(a.element('content').innerHTML.length>100,v)}
  a.click({view:'frontier'});assert(a.element('content').innerHTML.includes('Frontier'));
@@ -56,9 +56,9 @@ function boot(storage=new Map()){
  assert(!html.includes('data-frontier-focus'));
  // Completion counts active topics only, while exports and imports retain legacy records.
  a.run("view='roadmap';query='';topic='all';mode='critical';state.done={};state.done.p01=true;state.done.s1=true;render()");
- assert.equal(a.element('p0-progress').textContent,'1 of 28 P0 topics complete');
- assert(a.run('phaseMap()').includes('1 / 4 items complete'));
- for(const [m,n] of [['critical',28],['integrated',34],['full',38]]){a.run("mode="+JSON.stringify(m)+";topic='all';query=''");assert.equal(a.run('DATA.phases.reduce((n,p)=>n+phaseRows(p.id).length,0)'),n)}
+ assert.equal(a.element('p0-progress').textContent,'1 of 29 P0 topics complete');
+ assert(a.run('phaseMap()').includes('1 / 5 topics reviewed'));
+ for(const [m,n] of [['critical',29],['integrated',35],['full',39]]){a.run("mode="+JSON.stringify(m)+";topic='all';query=''");assert.equal(a.run('DATA.phases.reduce((n,p)=>n+phaseRows(p.id).length,0)'),n)}
  // Every brief renders in a reachable topic, with its readings and note ID intact.
  const args=/data-original="([^"]+)"/g;
  const visible=a.element('content').innerHTML;
@@ -76,9 +76,9 @@ function boot(storage=new Map()){
  assert(a.element('content').innerHTML.includes('id="session-p28"'));
  assert(!a.element('content').innerHTML.includes('id="session-s7"'));
  a.run("mode='critical';topic='wallets';query=''");a.click({phase:'2'});assert.equal(a.run('topic'),'wallets');
- a.run("topic='all';query='';mode='full';view='roadmap';render()");assert(a.element('content').innerHTML.includes('Study notes'));
+ a.run("topic='all';query='';mode='full';view='roadmap';render()");assert(a.element('content').innerHTML.includes('>Background notes</h4>'));assert(!a.element('content').innerHTML.includes('>Study notes</h4>'));
  assert(a.element('content').innerHTML.includes('delegates authority / intent'));
- assert(a.element('content').innerHTML.includes('Expired &amp; archived individual Internet-Draft -00'));
+ assert(a.element('content').innerHTML.includes('Historical · replaced individual Delegate SD-JWT -00'));
 
  const credentialJourney=data.journeys.find(j=>j.id==='credential-onboarding');
  // Journey interactions share the curriculum; they never create a second progress model.
@@ -105,7 +105,7 @@ function boot(storage=new Map()){
  for(const j of data.journeys){
   a.click({journey:j.id});assert.equal(a.run('currentJourney().id'),j.id);
   assert(a.element('content').innerHTML.includes(j.title));
-  assert.equal((a.element('content').innerHTML.match(/data-journey="/g)||[]).length,4);
+  assert.equal((a.element('content').innerHTML.match(/data-journey="/g)||[]).length,5);
   for(const s of j.stages){
    a.click({journeyStep:s.id});assert.equal(a.run('journeyStep'),s.id);
    assert(a.element('journey-detail').innerHTML.includes(s.title));
@@ -134,18 +134,28 @@ function boot(storage=new Map()){
  a.click({journeyStep:'not-a-stage'});assert.equal(a.run('journeyStep'),'present');
  assert.equal(a.run('JSON.stringify(state)'),journeyState);assert.equal(a.run('learningResources.length'),resourceTotal);
  assert(!/@keyframes|animation\s*:|<animate\b|stroke-dashoffset/.test(fs.readFileSync('use-cases.css','utf8')+fs.readFileSync('use-cases-ui.js','utf8')));
- console.log('Journeys PASS: all four selectors; 24 sections; 16 failure cases; per-journey selection retained; keyboard activation; curriculum links; no progress changes or animated connectors.');
+ console.log('Journeys PASS: all five selectors; 30 sections; 20 failure cases; per-journey selection retained; keyboard activation; curriculum links; no progress changes or animated connectors.');
 
  // One topic's additional treatment retains every original reading, note and worked example.
  const p06=data.p0.find(i=>i.id==='p06'),sample=data.topicEnhancements.p06;
  const sampleHTML=a.run("session(itemMap.get('p06'))");
- assert(sampleHTML.indexOf(sample.title)<sampleHTML.indexOf('Read with purpose'));
+ const readingAt=sampleHTML.indexOf('<h4>Specifications</h4>');
+ const modelAt=sampleHTML.indexOf('id="sample-p06-title">Overview</h3>');
+ assert(modelAt>=0&&modelAt<readingAt&&sampleHTML.indexOf(sample.modelBrief.workedTitle)<readingAt);
  for(const id of p06.resources){assert(sampleHTML.includes(data.resources[id].url));assert(sampleHTML.includes(data.resources[id].focus));}
- assert(!p06.questions&&!p06.output&&sampleHTML.includes('Study notes'));
+ assert(!p06.questions&&!p06.output&&sampleHTML.includes('Background notes'));
+ assert.equal((sampleHTML.match(/data-sample-journey="p06"/g)||[]).length,1);
+ assert(sampleHTML.includes('Related use case')&&sampleHTML.includes('Opens at Present and verify'));
+ const profile=data.resources.sdjwtvc;
+ assert(profile.verification.status.includes('Draft -28'));
+ for(const guide of profile.guidance){
+  assert(sampleHTML.includes(guide.takeaway));
+  for(const link of guide.links)assert(sampleHTML.includes(link.url));
+ }
  assert.equal((sampleHTML.match(/data-note="p06"/g)||[]).length,1);
  assert(!sampleHTML.includes('Practice · optional'));
- for(const panel of ['example','scenario','changes'])assert(sampleHTML.includes('id="sample-p06-'+panel+'"'));
- assert(!a.run("session(itemMap.get('p05'))").includes('topic-sample'));
+ for(const panel of ['example','changes'])assert(sampleHTML.indexOf('id="sample-p06-'+panel+'"')>readingAt);
+ assert(!a.run("session(itemMap.get('p05'))").includes('sample-p06-title'));
  assert(!/@keyframes|animation\s*:|<animate\b/.test(fs.readFileSync('topic-enhancements.css','utf8')));
 
  // Verify the displayed encoding/digest independently of the Python content generator.
@@ -158,10 +168,10 @@ function boot(storage=new Map()){
  assert.notEqual(digest(Buffer.from(x.disclosureJson.replace('true','false')).toString('base64url')),x.digest);
 
  // Connections restore scope, raw search, expansions, focus and scroll without rolling back notes.
- a.run("view='roadmap';mode='integrated';topic='wallets';query='sd-jwt';hideDone=true;reading='TARGETED';opened.clear();opened.add('p06');opened.add('p05');samplePanels.add('sample-p06-example');samplePanels.add('sample-p06-scenario');render()");
+ a.run("view='roadmap';mode='integrated';topic='wallets';query='sd-jwt';hideDone=true;reading='TARGETED';opened.clear();opened.add('p06');opened.add('p05');samplePanels.add('sample-p06-example');render()");
  a.element('search').value='SD-JWT';
  a.listeners.input({target:{dataset:{note:'p06'},value:'My sample notes — keep these.'}});
- a.run("const testDetails=[{open:true,dataset:{samplePanel:'sample-p06-example'}},{open:true,dataset:{samplePanel:'sample-p06-scenario'}},{open:false,dataset:{samplePanel:'sample-p06-changes'}},{open:true,dataset:{}},{open:false,dataset:{}}];document.querySelectorAll=selector=>selector==='#session-p06 details'?testDetails:[]");
+ a.run("const testDetails=[{open:true,dataset:{samplePanel:'sample-p06-example'}},{open:false,dataset:{samplePanel:'sample-p06-changes'}},{open:true,dataset:{}},{open:false,dataset:{}}];document.querySelectorAll=selector=>selector==='#session-p06 details'?testDetails:[]");
  const savedState=a.run('JSON.stringify(state)'),savedOpened=a.run('JSON.stringify([...opened])');
  a.click({sampleJourney:'p06'});assert.equal(a.run('view'),'usecases');assert.equal(a.run('journeyId'),'credential-onboarding');assert.equal(a.run('journeyStep'),'present');
  assert(a.element('content').innerHTML.includes('Back to SD-JWT + SD-JWT VC'));
@@ -169,13 +179,27 @@ function boot(storage=new Map()){
  a.click({topicReturn:'1'});
  assert.equal(a.run('view'),'roadmap');assert.equal(a.run('mode'),'integrated');assert.equal(a.run('topic'),'wallets');assert.equal(a.run('query'),'sd-jwt');assert.equal(a.element('search').value,'SD-JWT');
  assert(a.run('hideDone'));assert.equal(a.run('reading'),'TARGETED');assert.equal(a.run('JSON.stringify([...opened])'),savedOpened);
- assert.equal(a.run('JSON.stringify(testDetails.map(el=>el.open))'),'[true,true,false,true,false]');
+ assert.equal(a.run('JSON.stringify(testDetails.map(el=>el.open))'),'[true,false,true,false]');
  assert(a.element('sample-p06-journey').focused);assert.equal(a.run('window.lastScroll.top'),321);
  assert.equal(a.run('JSON.stringify(state)'),savedState);assert.equal(a.run('topicReturn'),null);
- a.click({sampleBrief:'ci2'});assert.equal(a.run('view'),'roadmap');assert(a.run("opened.has('ci2')"));
+ a.click({sampleTopic:'p06',sampleBrief:'ci2'});assert.equal(a.run('view'),'roadmap');assert(a.run("opened.has('ci2')"));
  a.listeners.input({target:{dataset:{note:'p06'},value:'Updated note during exploration'}});
  a.click({topicReturn:'1'});assert.equal(a.run('topic'),'wallets');assert.equal(a.run('query'),'sd-jwt');assert.equal(a.run('state.notes.p06'),'Updated note during exploration');
- assert.equal(a.run('JSON.stringify([...opened])'),savedOpened);assert(a.element('sample-related-ci2').focused);
+ assert.equal(a.run('JSON.stringify([...opened])'),savedOpened);assert(a.element('sample-related-p06-ci2').focused);
+ const p04HTML=a.run("session(itemMap.get('p04'))");
+ for(const id of data.p0.find(i=>i.id==='p04').resources){
+  assert(p04HTML.includes(data.resources[id].url));
+  for(const guide of data.topicEnhancements.p04.readings[id].guidance)for(const link of guide.links)assert(p04HTML.includes(link.url));
+ }
+ assert(!p04HTML.includes('first pass')&&p04HTML.includes('Background notes'));
+ a.run("topic='authn';query='webauthn';opened.add('p04');document.querySelectorAll=selector=>selector==='#session-p04 details'?testDetails:[]");
+ a.element('search').value='WebAuthn';
+ a.click({sampleJourney:'p04'});assert.equal(a.run('journeyId'),'secure-session');assert.equal(a.run('journeyStep'),'authenticate');
+ assert(a.element('content').innerHTML.includes('Back to NIST assurance + WebAuthn'));
+ a.run("testDetails.forEach(el=>el.open=false)");a.click({topicReturn:'1'});
+ assert.equal(a.run('topic'),'authn');assert(a.run("opened.has('p04')"));assert.equal(a.element('search').value,'WebAuthn');
+ assert.equal(a.run('JSON.stringify(testDetails.map(el=>el.open))'),'[true,false,true,false]');
+ assert(a.element('sample-p04-journey').focused);
  a.run('document.querySelectorAll=()=>[]');
  console.log('Topic sample PASS: worked example, preserved readings and study notes, independent disclosure/digest checks, journey/model return context and unchanged progress schema.');
 
@@ -192,5 +216,74 @@ function boot(storage=new Map()){
  a=boot(storage);assert.equal(a.run('state.notes.p01'),'imported original note');assert.equal(a.run('state.done.o6'),true);
  const clean=a.run("normalize({done:{f_missions:true,'f-missions':true,unknown:true,p01:true},notes:{unknown:'x'},matrix:{999:true}})");assert(!clean.done['f-missions']&&!clean.done.unknown&&clean.done.p01);
 
- console.log('Application PASS: cleaned navigation and copy; scope-consistent phase counts; 28-topic P0; archived exercise records; 99 public resources; preserved study notes;  scripts; complete global P0; six topic views; shared progress/notes; integrated briefs; priority/resource scopes; separate Frontier; all views; legacy import/reload; themes; no embedded conference archive.');
+ for(const item of [...data.p0,...data.overlays,...data.depth]){
+  const reference=data.topicEnhancements[item.id];
+  assert(reference,item.id);
+  const result=a.run('session(itemMap.get('+JSON.stringify(item.id)+'))');
+  assert(result.includes('>Overview</h3>')&&result.includes('>Background notes</h4>'),item.id);
+  assert(result.includes('data-note="'+item.id+'"')&&result.includes('data-complete="'+item.id+'"'),item.id);
+  for(const key of item.resources){
+   assert(result.includes(data.resources[key].url),key);
+   const guidance=reference.readings?.[key]?.guidance||data.resources[key].guidance||[];
+   if(item.id!=='p06')assert(guidance.length,key);
+   for(const g of guidance)for(const link of g.links)assert(result.includes(link.url),link.url);
+  }
+ }
+ // A source refresh changes readings and Frontier, never completion IDs.
+ assert.deepStrictEqual([data.p0.length,data.overlays.length,data.depth.length],[29,6,4]);
+ const extra=['jwtassertions','nisttokens','scimcursor','scimdevices','pqmigration','pqml','haipconform','a2amcpsec'];
+ assert.equal(extra.length,8);
+ assert(extra.every(k=>data.resources[k]&&!data.resources[k].must));
+ for(const topic of [...data.p0,...data.overlays,...data.depth]){
+  assert(topic.resources.every(k=>data.resources[k]),topic.id);
+ }
+ for(const [topic,keys] of Object.entries({p01:['jwtassertions'],p26:['jwtassertions'],o5:['nisttokens'],o3:['scimcursor','scimdevices'],d3:['pqmigration','pqml'],p09:['haipconform'],p20:['a2amcpsec']})){
+  assert(keys.every(k=>data.topicEnhancements[topic].readings[k].guidance.length));
+ }
+ assert(data.resources.delegate.url.endsWith('draft-ietf-oauth-delegate-sd-jwt/'));
+ assert(data.resources.delegate.companions.some(c=>c.url.endsWith('draft-gco-oauth-delegate-sd-jwt/')));
+ assert(data.resources.agentaudit.url.endsWith('draft-gilda-audit-agent-audit-record/'));
+ assert(data.resources.agentaudit.companions.some(c=>c.url.endsWith('draft-gilda-wimse-agent-audit-record/')));
+ for(const key of ['a2a','a2aspec','a2aconcepts']){
+  assert(data.resources[key].url.includes('/v1.0.1/'));
+  assert(data.topicEnhancements.p20.readings[key].guidance.every(g=>g.links.every(l=>l.url.includes('/v1.0.1/'))));
+ }
+ for(const k of ['f-workload-authority','f-mcp-inventory']){
+  assert.equal(data.frontier.topics.find(t=>t.id===k)?.stage,'Individual draft');
+  assert(!a.run('tracked.some(t=>t.id==='+JSON.stringify(k)+')'));
+ }
+ for(const j of data.journeys){
+  assert(j.specifications.every(s=>data.resources[s.id]));
+  for(const s of j.stages)assert(s.specs.every(id=>j.specifications.some(x=>x.id===id)));
+ }
+ // Foundations lead into the report example without changing legacy progress or the older use cases.
+ assert(html.includes('id="resource-total">110</b><span>resources</span>'));
+ assert(!html.includes('curriculum resources'));
+ assert(a.run('phaseMap()').includes('Identity &amp; authorization foundations'));
+ assert.equal(a.run("sequenceRows(1).findIndex(i=>i.id==='p29')+1"),a.run("sequenceRows(1).findIndex(i=>i.id==='p02')"));
+ assert(!a.run("tracked.some(i=>i.id==='report-authorization')"));
+ const foundation=a.run("session(itemMap.get('p29'))");
+ assert(foundation.includes('Terms in a permission decision')&&foundation.includes('data-note="p29"'));
+ assert(foundation.includes('data-original="o4"'));
+ a.run("topic='authz';query='';mode='critical';view='roadmap';opened.add('p29');render()");
+ a.click({sampleJourney:'p29',journeyIndex:'0'});
+ assert.equal(a.run('journeyId'),'report-authorization');
+ assert.equal(a.run('journeyStep'),'evaluate');
+ assert(a.element('content').innerHTML.includes('Example AuthZEN request and response'));
+ assert(a.element('content').innerHTML.includes('report.export'));
+ assert(a.element('content').innerHTML.includes('&quot;decision&quot;: false'));
+ a.click({journeyFailure:'removed-membership'});
+ assert.equal(a.run('journeyStep'),'recheck');
+ assert(a.element('journey-detail').innerHTML.includes('Stop the export.'));
+ a.click({topicReturn:'1'});
+ assert.equal(a.run('topic'),'authz');
+ assert(a.run("opened.has('p29')"));
+ a.click({sampleJourney:'p02',journeyIndex:'1'});
+ assert.equal(a.run('journeyId'),'report-authorization');
+ assert.equal(a.run('journeyStep'),'evaluate');
+ a.click({topicReturn:'1'});
+ a.click({sampleJourney:'p02',journeyIndex:'0'});
+ assert.equal(a.run('journeyId'),'credential-onboarding');
+ a.click({topicReturn:'1'});
+ console.log('Application PASS: cleaned navigation and copy; scope-consistent phase counts; 29-topic P0; archived exercise records; 110 public resources; preserved study notes;  scripts; complete global P0; six topic views; shared progress/notes; integrated briefs; priority/resource scopes; separate Frontier; all views; legacy import/reload; themes; no embedded conference archive.');
 })().catch(e=>{console.error(e);process.exit(1)});

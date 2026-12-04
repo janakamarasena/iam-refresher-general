@@ -15,4 +15,8 @@ function mdRender(text){const lines=text.split(/\r?\n/);let html='',i=0;
   const para=[line];i++;while(i<lines.length&&lines[i].trim()&&!/^(?:#{1,6} |```|---\s*$|\||>|[-*] |\d+\. )/.test(lines[i]))para.push(lines[i++]);html+='<p>'+para.map(mdInline).join('<br>')+'</p>';
  }return html;
 }
-function p0Details(item){if(!item.studySections?.length)return '';return '<section class="p0-excerpts"><h4>Study notes</h4>'+item.studySections.map(s=>'<details class="study-note"><summary>'+esc(s.title)+'</summary><div class="source-document">'+mdRender(s.text.replace(/^#{1,6} .*\n/, '').trim())+'</div></details>').join('')+'</section>';}
+function expanderText(title,subtitle){return esc(title)+(subtitle?': <span class="expander-preview">'+esc(subtitle)+'</span>':'')}
+function p0Details(item,{heading='Background notes',subtitles=[],firstExtra='',afterNotes=''}={}){
+ if(!item.studySections?.length)return '';
+ return '<section class="p0-excerpts"><h4>'+esc(heading)+'</h4>'+item.studySections.map((s,n)=>'<details class="study-note"><summary>'+expanderText(s.title,subtitles[n])+'</summary><div class="source-document">'+mdRender(s.text.replace(/^#{1,6} .*\n/, '').trim())+(n===0?firstExtra:'')+'</div></details>').join('')+afterNotes+'</section>';
+}

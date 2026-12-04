@@ -1,8 +1,8 @@
 # IAM Refresher · General Edition
 
-A reading-first refresher on identity and access management, with a core topic
-checklist, specification readings, four interactive use-case journeys and a
-separate Frontier reference. Open `dist/index.html` to use it offline. External
+A reference library for identity and access management standards. Browse topics
+by priority or area, explore five interactive use cases, and follow emerging
+work in Frontier. Open `dist/index.html` to use it offline. External
 readings still need an internet connection.
 
 ## Edit and build
