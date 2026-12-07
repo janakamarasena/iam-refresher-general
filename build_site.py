@@ -2,6 +2,39 @@
 from pathlib import Path
 import html, json
 from urllib.parse import quote
+from shutil import copyfile
+
+PUBLIC_URL = 'https://janakamarasena.github.io/iam-refresher-general/'
+SHARE_IMAGE = 'iam-refresher-preview.jpg'
+TITLE = 'IAM Refresher · General Edition'
+DESCRIPTION = 'Catch up on recent IAM standards, see where they fit in practice, and find the specifications worth reading.'
+IMAGE_ALT = 'IAM Refresher, General Edition. A reference library for IAM standards.'
+
+def share_metadata():
+    properties = {
+        'og:type': 'website',
+        'og:title': TITLE,
+        'og:description': DESCRIPTION,
+        'og:url': PUBLIC_URL,
+        'og:image': PUBLIC_URL + SHARE_IMAGE,
+        'og:image:type': 'image/jpeg',
+        'og:image:width': '1200',
+        'og:image:height': '630',
+        'og:image:alt': IMAGE_ALT,
+    }
+    names = {
+        'description': DESCRIPTION,
+        'twitter:card': 'summary_large_image',
+        'twitter:title': TITLE,
+        'twitter:description': DESCRIPTION,
+        'twitter:image': PUBLIC_URL + SHARE_IMAGE,
+        'twitter:image:alt': IMAGE_ALT,
+    }
+    return '\n'.join(
+        ['<title>' + html.escape(TITLE) + '</title>']
+        + [f'<meta property="{key}" content="{html.escape(value)}">' for key, value in properties.items()]
+        + [f'<meta name="{key}" content="{html.escape(value)}">' for key, value in names.items()]
+    )
 
 
 def render(data):
@@ -15,10 +48,11 @@ def render(data):
     favicon='data:image/svg+xml,'+quote(favicon,safe='')
     content=json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</','<\\/')
     template=template.replace('__JOURNEY_STYLES__',Path('use-cases.css').read_text()+'\n'+Path('topic-enhancements.css').read_text())
-    result=template.replace('__BRAND_ICON__',icon).replace('__FAVICON__',favicon).replace('__CURRICULUM__',content).replace('__APP_SCRIPT__',script).replace('__TOPIC_BLOCKS__',blocks).replace('__TOPIC_NAV__',nav).replace('__UPDATED__',data['edition']['updated'])
+    result=template.replace('__SHARE_METADATA__',share_metadata()).replace('__BRAND_ICON__',icon).replace('__FAVICON__',favicon).replace('__CURRICULUM__',content).replace('__APP_SCRIPT__',script).replace('__TOPIC_BLOCKS__',blocks).replace('__TOPIC_NAV__',nav).replace('__UPDATED__',data['edition']['updated'])
     result=result.replace('__P0_TOTAL__',str(len(data['p0']))).replace('__RESOURCE_TOTAL__',str(len(data['resources'])))
-    assert all(marker not in result for marker in ('__P0_TOTAL__','__RESOURCE_TOTAL__','__JOURNEY_STYLES__','__BRAND_ICON__','__FAVICON__','__CURRICULUM__','__APP_SCRIPT__','__TOPIC_BLOCKS__','__TOPIC_NAV__','__UPDATED__'))
+    assert all(marker not in result for marker in ('__SHARE_METADATA__','__P0_TOTAL__','__RESOURCE_TOTAL__','__JOURNEY_STYLES__','__BRAND_ICON__','__FAVICON__','__CURRICULUM__','__APP_SCRIPT__','__TOPIC_BLOCKS__','__TOPIC_NAV__','__UPDATED__'))
     Path('dist').mkdir(exist_ok=True)
+    copyfile(Path('assets') / SHARE_IMAGE, Path('dist') / SHARE_IMAGE)
     Path('dist/index.html').write_text(result)
     print('General Edition built:',Path('dist/index.html').stat().st_size,'bytes')
 

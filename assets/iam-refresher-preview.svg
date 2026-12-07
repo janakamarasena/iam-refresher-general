@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>IAM Refresher · General Edition</title>
+  <rect width="1200" height="630" fill="#f5f4f0"/>
+  <rect x="38" y="38" width="1124" height="554" rx="24" fill="#fff" stroke="#d6dce7" stroke-width="2"/>
+  <rect x="815" y="94" width="288" height="442" rx="22" fill="#edf0f6"/>
+  <circle cx="959" cy="315" r="104" fill="none" stroke="#d6dce7" stroke-width="2"/>
+  <g transform="translate(851 207) scale(5.4)" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#226b57">
+      <path d="M7.6 12A14.8 14.8 0 0 1 33.8 14.8 M28 13l6.1 2.2 1.5-6.4 M32.4 28A14.8 14.8 0 0 1 6.2 25.2 M12 27l-6.1-2.2-1.5 6.4"/>
+    </g>
+    <g stroke="#202637">
+      <circle cx="20" cy="16" r="3.5"/>
+      <path d="M13.2 27c.7-3.6 3.1-5.5 6.8-5.5s6.1 1.9 6.8 5.5"/>
+    </g>
+  </g>
+  <text x="94" y="158" fill="#226b57" font-family="Liberation Sans, sans-serif" font-size="24" font-weight="bold" letter-spacing="5">GENERAL EDITION</text>
+  <text x="89" y="285" fill="#202637" font-family="Liberation Serif, serif" font-size="100" letter-spacing="-2">IAM Refresher</text>
+  <text x="95" y="377" fill="#5c6478" font-family="Liberation Sans, sans-serif" font-size="35">
+    <tspan x="95">A reference library for</tspan>
+    <tspan x="95" dy="45">IAM standards</tspan>
+  </text>
+  <path d="M95 476h632" stroke="#d6dce7" stroke-width="2"/>
+  <text x="95" y="521" fill="#2d55a0" font-family="Liberation Sans, sans-serif" font-size="22" letter-spacing="2">STANDARDS · USE CASES · FRONTIER</text>
+</svg>
