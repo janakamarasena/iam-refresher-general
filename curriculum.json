@@ -4716,12 +4716,45 @@
   ],
   "edition": {
     "title": "IAM Refresher · General Edition",
-    "updated": "4 December 2026",
-    "version": "1.29",
+    "updated": "7 December 2026",
+    "version": "1.32",
     "purpose": "Refresh your IAM domain knowledge, with emphasis on developments from roughly the past two years. Connect mechanisms, architecture, trade-offs and open problems to the IAM experience you already have.",
     "scope": "The global P0 checklist is the complete core route. Topic filters are another view of the same items; completion and notes follow the item. P1 adds breadth, P2 adds optional depth, and Frontier stays separate."
   },
   "changelog": [
+    {
+      "version": "1.32",
+      "date": "7 December 2026",
+      "title": "Changelog moves to the footer",
+      "entries": [
+        {
+          "kind": "Updated",
+          "text": "The footer now links to the Changelog beside All resources."
+        }
+      ]
+    },
+    {
+      "version": "1.31",
+      "date": "7 December 2026",
+      "title": "Resource index moves to the footer",
+      "entries": [
+        {
+          "kind": "Updated",
+          "text": "All resources now sits next to Download standalone HTML in the footer."
+        }
+      ]
+    },
+    {
+      "version": "1.30",
+      "date": "7 December 2026",
+      "title": "Resource index moves next to search",
+      "entries": [
+        {
+          "kind": "Updated",
+          "text": "Open All resources from Topics search to browse the full index. Returning to Topics restores your filters."
+        }
+      ]
+    },
     {
       "version": "1.29",
       "date": "4 December 2026",

@@ -54,6 +54,37 @@ function boot(storage=new Map()){
  }
  assert(!/<button[^>]*data-view="(?:review|coverage|guide|synthesis)"/.test(html.split('<nav class="nav"')[1].split('</nav>')[0]));
  assert(!html.includes('data-frontier-focus'));
+ // The index opens with all priorities and restores the previous Topics filters.
+ const nav=html.split('<nav class="nav"')[1].split('</nav>')[0];
+ assert(!nav.includes('data-view="resources"'));
+ assert(!nav.includes('data-view="changelog"'));
+ const footer=html.split('<footer>')[1].split('</footer>')[0];
+ assert(/Download standalone HTML.*aria-hidden="true">\|.*data-resource-index="1">All resources/.test(footer));
+ assert(/All resources.*data-view="changelog">Changelog/.test(footer));
+ const index=boot();
+ index.click({view:'changelog'});
+ assert(index.element('content').innerHTML.includes('Changelog moves to the footer'));
+ assert(index.element('changelog-tools').hidden);
+ assert(index.element('content').innerHTML.includes('Back to topics'));
+ index.click({view:'roadmap'});
+ assert(!index.element('changelog-tools').hidden);
+ index.click({topic:'wallets'});
+ index.click({resourceIndex:'1'});
+ assert.equal(index.run('allowedResources().length'),Object.keys(data.resources).length);
+ assert(index.element('resource-index-tools').hidden);
+ assert(index.element('content').innerHTML.includes('Back to topics'));
+ index.element('search').value='oauth';
+ index.element('search').inputListener({target:index.element('search')});
+ assert(index.run('allowedResources().length')<Object.keys(data.resources).length);
+ index.click({view:'roadmap'});
+ assert.equal(index.run('mode'),'critical');
+ assert.equal(index.run('topic'),'wallets');
+ assert.equal(index.element('search').value,'');
+ assert(!index.element('resource-index-tools').hidden);
+ index.click({view:'usecases'});
+ assert(!index.element('resource-index-tools').hidden);
+ index.click({resourceIndex:'1'});
+ assert.equal(index.run('allowedResources().length'),Object.keys(data.resources).length);
  // Completion counts active topics only, while exports and imports retain legacy records.
  a.run("view='roadmap';query='';topic='all';mode='critical';state.done={};state.done.p01=true;state.done.s1=true;render()");
  assert.equal(a.element('p0-progress').textContent,'1 of 29 P0 topics complete');
