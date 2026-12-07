@@ -10,14 +10,14 @@ TITLE = 'IAM Refresher · General Edition'
 DESCRIPTION = 'Catch up on recent IAM standards, see where they fit in practice, and find the specifications worth reading.'
 IMAGE_ALT = 'IAM Refresher, General Edition. A reference library for IAM standards.'
 
-def share_metadata():
+def share_metadata(path='', image=SHARE_IMAGE, image_type='image/jpeg'):
     properties = {
         'og:type': 'website',
         'og:title': TITLE,
         'og:description': DESCRIPTION,
-        'og:url': PUBLIC_URL,
-        'og:image': PUBLIC_URL + SHARE_IMAGE,
-        'og:image:type': 'image/jpeg',
+        'og:url': PUBLIC_URL + path,
+        'og:image': PUBLIC_URL + image,
+        'og:image:type': image_type,
         'og:image:width': '1200',
         'og:image:height': '630',
         'og:image:alt': IMAGE_ALT,
@@ -27,7 +27,7 @@ def share_metadata():
         'twitter:card': 'summary_large_image',
         'twitter:title': TITLE,
         'twitter:description': DESCRIPTION,
-        'twitter:image': PUBLIC_URL + SHARE_IMAGE,
+        'twitter:image': PUBLIC_URL + image,
         'twitter:image:alt': IMAGE_ALT,
     }
     return '\n'.join(
@@ -54,6 +54,13 @@ def render(data):
     Path('dist').mkdir(exist_ok=True)
     copyfile(Path('assets') / SHARE_IMAGE, Path('dist') / SHARE_IMAGE)
     Path('dist/index.html').write_text(result)
+    share = Path('dist/share')
+    share.mkdir(exist_ok=True)
+    card = Path('share.html').read_text()
+    card = card.replace('__SHARE_URL__', PUBLIC_URL + 'share/')
+    card = card.replace('__SHARE_METADATA__', share_metadata('share/', 'share/preview.png', 'image/png'))
+    (share / 'index.html').write_text(card)
+    copyfile(Path('assets/iam-refresher-share.png'), share / 'preview.png')
     print('General Edition built:',Path('dist/index.html').stat().st_size,'bytes')
 
 
