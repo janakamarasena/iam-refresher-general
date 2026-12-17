@@ -2,7 +2,9 @@
 
 A reference library for identity and access management standards. Browse topics
 by priority or area, explore five interactive use cases, and follow emerging
-work in Frontier. Find **All resources** and **Changelog** in the footer.
+work in Frontier. Open any topic in place, save it for later or mark it reviewed.
+The progress circle opens notes and progress tools, group navigation and a guide
+to the priority levels. Find **All resources** and **Changelog** in the footer.
 Open `dist/index.html` to use it offline. External readings still need an
 internet connection.
 
@@ -19,8 +21,38 @@ node test_general.cjs
 
 Publish the contents of `dist/` to any static host. The site has no server,
 sign-in requirement or database. Progress and notes stay in each browser.
-Use **Export progress** and **Import** when moving between browsers or URLs.
+Use **Export progress** and **Import** when moving between browsers or origins.
+Exports include bookmarks. Import accepts original schema 1 backups and
+keeps existing local notes when the backup differs. Keep the backup if you
+want to compare the two versions. **Download standalone HTML** saves the
+public library without personal progress.
+
+## Review the Atlas migration
+
+Open the rebuilt `dist/index.html` directly in a browser. See [AGENTS.md](AGENTS.md)
+for the design decisions, source layout and browser checks.
+
+Run this additional comparison with the pre-Atlas version in Git history.
+
+```sh
+node test_preservation.cjs
+```
+
+For a shallow checkout, obtain the original `dist/index.html` from
+[the v1.33 baseline](https://github.com/janakamarasena/iam-refresher-general/blob/f0fcfffd7322ab6f9f22d1567b8a9c01aec924b3/dist/index.html)
+and pass its file path as the first argument. The script checks the file's
+SHA-256 before running either build.
+
+The comparison checks the curriculum, topic order, text, link destinations
+and key controls within each rendered section. It allows a new release entry
+and updated edition metadata. It does not test external site availability.
+Use this pinned check to review the migration. For later editorial changes,
+review intended differences against the latest accepted content.
+
+## Licences
 
 The MIT license covers the original site code and original learning material
 in this repository. Linked specifications, papers, documentation and any
-third-party excerpts remain under their respective terms.
+third-party excerpts remain under their respective terms. DM Sans, DM Mono
+and Lora are distributed under the SIL Open Font License. Their notices are
+in [assets/fonts](assets/fonts/) and embedded in the standalone page.
