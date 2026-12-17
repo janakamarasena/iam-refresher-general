@@ -26,11 +26,15 @@ assert.deepEqual(after.data,JSON.parse(fs.readFileSync('curriculum.json','utf8')
 // different resource or a repeated phrase elsewhere cannot satisfy a missing one.
 const clean = s => s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 function inventory(html) {
+  // Atlas uses native buttons instead of SVG controls. Restore the original
+  // diagram's text representation, including the title and interaction number.
+  html=html.replace(/<button class="exchange"[^>]* title="([^"]+)"[^>]*>/g,'<button><title>$1</title>')
+    .replace(/<b><span>([1-9])<\/span>([^<]+)<\/b>/g,'<b>$1 · $2</b>');
   const result = new Map();
   function record(k) { result.set(k,1+(result.get(k)||0)); }
   for (const part of html.split(/<[^>]+>/)) {
     const t=clean(part);
-    if (t && !/^[↗✓→←›]$/.test(t)) record('text '+t);
+    if (t && !/^[↗✓→←›◇↻↳]$/.test(t)) record('text '+t);
   }
   for (const [,url,label] of html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g))
     record('link '+url+' '+clean(label));
@@ -66,14 +70,18 @@ function capture(page) {
   articles().forEach((card,i)=>put('resource '+keys[i],card));
   click({view:'frontier'});
   for(const card of articles()) put('frontier '+card.match(/id="([^"]+)"/)[1],card);
-  put('Frontier evidence and venues',rendered().replace(/<article\b[\s\S]*?<\/article>/g,''));
+  put('Frontier evidence and venues',element('topic-control').innerHTML+rendered().replace(/<article\b[\s\S]*?<\/article>/g,''));
   click({view:'changelog'});
   articles().forEach((item,i)=>put('release '+page.data.changelog[i].version,item));
   click({view:'usecases'});
   for(const j of page.data.journeys){
     click({journey:j.id});
     // Exclude the step panel here. Compare every one separately below.
-    put('journey '+j.id,rendered().replace(/<aside\b[\s\S]*?<\/aside>/g,''));
+    // The full failure list moved from below the map into the Failures tab.
+    const failures=/<section class="journey-failures">[\s\S]*?<\/section>/;
+    const body=rendered();
+    assert(body.match(failures),j.id);
+    put('journey '+j.id,body.match(failures)[0]+body.replace(failures,'').replace(/<aside\b[\s\S]*?<\/aside>/g,''));
     for(const stage of j.stages){
       click({journeyStep:stage.id});
       put(j.id+' step '+stage.id,element('journey-detail').innerHTML);

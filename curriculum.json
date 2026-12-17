@@ -4716,12 +4716,31 @@
   ],
   "edition": {
     "title": "IAM Refresher · General Edition",
-    "updated": "7 December 2026",
-    "version": "1.33",
+    "updated": "17 December 2026",
+    "version": "1.34",
     "purpose": "Refresh your IAM domain knowledge, with emphasis on developments from roughly the past two years. Connect mechanisms, architecture, trade-offs and open problems to the IAM experience you already have.",
     "scope": "The global P0 checklist is the complete core route. Topic filters are another view of the same items; completion and notes follow the item. P1 adds breadth, P2 adds optional depth, and Frontier stays separate."
   },
   "changelog": [
+    {
+      "version": "1.34",
+      "date": "17 December 2026",
+      "title": "Atlas reading layout and saved topics",
+      "entries": [
+        {
+          "kind": "Changed",
+          "text": "Expand a topic in place and read it against a shaded background. Topics, use cases and Frontier share the same area colours."
+        },
+        {
+          "kind": "Added",
+          "text": "Save topics for later and include bookmarks when exporting progress. Your existing notes and reviewed topics carry over."
+        },
+        {
+          "kind": "Changed",
+          "text": "Open Frontier from the priority selector or the main menu. Expanding an entry keeps the other columns in place."
+        }
+      ]
+    },
     {
       "version": "1.33",
       "date": "7 December 2026",

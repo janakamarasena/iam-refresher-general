@@ -2,13 +2,13 @@
 const samplePanels=new Set();
 let topicReturn=null;
 function samplePanel(id,title,subtitle,body){
- return '<details class="study-note sample-panel" id="'+id+'" data-sample-panel="'+id+'" '+(samplePanels.has(id)?'open':'')+'><summary>'+expanderText(title,subtitle)+'</summary><div class="sample-panel-body">'+body+'</div></details>';
+ return '<details class="study-note sample-panel panel" id="'+id+'" data-sample-panel="'+id+'" '+(samplePanels.has(id)?'open':'')+'><summary>'+expanderText(title,subtitle)+'</summary><div class="sample-panel-body inside">'+body+'</div></details>';
 }
 function sampleCitation(url,label){return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>'}
 function sampleCode(value){return '<pre class="sample-code">'+esc(typeof value==='string'?value:JSON.stringify(value,null,2))+'</pre>'}
 function annotatedCredential(s){
  const x=s.example;
- return '<p>'+esc(x.context)+'</p>'
+ return '<p>'+esc(x.context)+'</p>'+disclosurePicker()
   +'<h4>Issuer: commit to the claims</h4><p>'+esc(x.issuerNote)+' '+esc(x.outlineNote)+'</p>'
   +sampleCode({header:x.header,payload:x.payload})
   +'<h4>Wallet: choose the disclosure</h4><p>'+esc(x.holderNote)+' '+esc(x.disclosureNote)+'</p>'
@@ -33,13 +33,13 @@ function sampleRelatedId(topicId,briefId){return 'sample-related-'+topicId+'-'+b
 function enhancedTopicBody(i){
  const s=DATA.topicEnhancements[i.id],m=s.modelBrief,prefix='sample-'+i.id+'-';
  const related=relatedBriefs(i).map(l=>'<button id="'+sampleRelatedId(i.id,l.id)+'" data-sample-topic="'+i.id+'" data-sample-brief="'+esc(l.id)+'">'+esc(l.title)+' ↗</button>').join('');
- const model='<section class="integrated-brief topic-brief" aria-labelledby="'+prefix+'title"><h3 class="topic-brief-heading" id="'+prefix+'title">Overview</h3><div class="brief-body">'
+ const model='<section class="integrated-brief topic-brief overview" aria-labelledby="'+prefix+'title"><h3 class="topic-brief-heading" id="'+prefix+'title">Overview</h3><div class="brief-body">'
   +'<ol class="brief-model">'+m.points.map(p=>'<li><strong>'+esc(p.label)+'</strong> '+esc(p.text)+'</li>').join('')+'</ol>'
-  +'<h4>'+esc(m.workedTitle)+'</h4><p>'+esc(m.workedText)+'</p></div></section>';
+  +'<div class="worked"><h4>'+esc(m.workedTitle)+'</h4><p>'+esc(m.workedText)+'</p></div></div></section>';
  const journeys=[s.journey,...(s.additionalJourneys||[])];
  const useCases=journeys.map((link,n)=>{
   const j=link&&DATA.journeys.find(x=>x.id===link.id),step=j?.stages.find(x=>x.id===link.step);
-  return step?'<button class="sample-use-case-link" id="'+prefix+'journey'+(n?'-'+n:'')+'" data-sample-journey="'+i.id+'" data-journey-index="'+n+'">'+esc(j.title)+'<small>'+esc(link.context||'Opens at')+' '+esc(step.title)+'</small></button>':'';
+  return step?'<button class="sample-use-case-link journeyLink" id="'+prefix+'journey'+(n?'-'+n:'')+'" data-sample-journey="'+i.id+'" data-journey-index="'+n+'">'+esc(j.title)+'<small>'+esc(link.context||'Opens at')+' '+esc(step.title)+'</small></button>':'';
  }).filter(Boolean);
  const useCase=useCases.length?'<div class="brief-crosslinks"><h4>'+ (useCases.length===1?'Related use case':'Related use cases')+'</h4><div class="brief-related">'+useCases.join('')+'</div></div>':'';
  const topics=(s.relatedTopics||[]).map(id=>itemMap.get(id)).filter(Boolean);
@@ -51,7 +51,7 @@ function enhancedTopicBody(i){
   +(i.priority==='P1'&&scopeText(i).length?samplePanel(prefix+'scope','Scope and context',s.scopePreview,'<ul>'+scopeText(i).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'):'')
   +(i.priority==='P2'?panels:'')+hosted+(related?'<h4>Related models</h4><div class="brief-related">'+related+'</div>':'')+'</section>':'';
  const background=p0Details(i,{heading:'Background notes',subtitles:s.notePreviews||['What stays private and what can still be linked'],firstExtra:related?'<div class="brief-related">'+related+'</div>':'',afterNotes:briefsAt(i.id).map(briefHTML).join('')});
- const readings='<div class="detail-grid"><div><h4>'+esc(s.readingsHeading||'Specifications')+'</h4>'+i.resources.map(k=>resourceHTML(k,i)).join('')+'</div><div>'
+ const readings='<div class="detail-grid specs"><div><h4>'+esc(s.readingsHeading||'Specifications')+'</h4>'+i.resources.map(k=>resourceHTML(k,i)).join('')+'</div><div class="notepad">'
   +notesHTML(i.id,'Your notes · saved in this browser','Add a note…')+'</div></div>';
  return '<div class="reference-topic">'+model+readings+(i.priority==='P2'?'':panels)+reviewNotes(i)+(supplemental?supplementBackground:p1Details(i)+background)+topicLinks+useCase+'</div>';
 }
@@ -91,4 +91,16 @@ function returnToTopic(){
  trigger?.focus({preventScroll:true});
  const top=trigger&&Number.isFinite(saved.triggerTop)?window.scrollY+trigger.getBoundingClientRect().top-saved.triggerTop:saved.scrollY;
  window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+}
+
+// Illustrative claim selection only. The signed example and its digest stay fixed.
+const claimChoices={enrolled:true,name:'Maya',student_id:'EXAMPLE-042'};
+const selectedClaims=new Set(['enrolled']);
+function claimPreview(){
+ return JSON.stringify(Object.fromEntries(Object.entries(claimChoices).filter(([k])=>selectedClaims.has(k))),null,2);
+}
+function disclosurePicker(){
+ return '<div class="sample"><strong>'+I('code')+' Selective disclosure</strong><p>Choose what Maya’s wallet reveals to the verifier.</p>'+
+   '<div class="claims">'+Object.keys(claimChoices).map(k=>'<label><input type="checkbox" class="claim" value="'+k+'" '+(selectedClaims.has(k)?'checked':'')+'>'+k+'</label>').join('')+'</div>'+
+   '<pre><small>Disclosed claims · illustrative</small><code id="payload" aria-live="polite">'+esc(claimPreview())+'</code></pre></div>';
 }
