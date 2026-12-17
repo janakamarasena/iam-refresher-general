@@ -1,18 +1,6 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const fs=require('fs'),assert=require('assert');
 const html=fs.readFileSync('dist/index.html','utf8');
-const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
-for(const script of scripts)if(!script[1].includes('application/json'))new vm.Script(script[2]);
-const data=JSON.parse(scripts.find(s=>s[1].includes('application/json'))[2]);
-function boot(storage=new Map()){
- const els=new Map(),listeners={},downloads=[],blobs=new Map();
- const element=id=>{if(!els.has(id))els.set(id,{id,style:{},dataset:{},classList:{toggle(){}},setAttribute(){},addEventListener(type,cb){this[type+'Listener']=cb},scrollIntoView(){},focus(){this.focused=true},getBoundingClientRect(){return {top:80}},hidden:false,value:'',textContent:'',innerHTML:''});return els.get(id)};
- element('curriculum').textContent=JSON.stringify(data);
- const document={createElement:()=>({click(){downloads.push({name:this.download,blob:blobs.get(this.href)})}}),documentElement:{dataset:{}},getElementById:element,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(type,cb)=>{listeners[type]=cb}};
- const ctx=vm.createContext({document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{matchMedia:()=>({matches:false}),print(){},scrollY:321,scrollTo(options){this.lastScroll=options;this.scrollY=options.top}},setTimeout:()=>1,clearTimeout(){},Blob,URL:{createObjectURL:blob=>{const url='blob:test-'+blobs.size;blobs.set(url,blob);return url},revokeObjectURL:url=>blobs.delete(url)},atob,Uint8Array});
- for(const script of scripts)if(!script[1].includes('application/json'))vm.runInContext(script[2],ctx);
- const run=code=>vm.runInContext(code,ctx),click=dataset=>listeners.click({target:{closest:()=>({...element('button'),dataset})}});
- return {run,click,element,listeners,storage,downloads};
-}
+const {data,boot}=require('./site-test.cjs')(html);
 (async()=>{
  const untouchedConference=JSON.stringify({done:{p01:true},notes:{p01:'conference only'},matrix:{0:true}});
  const storage=new Map([['iam-comeback-v1',untouchedConference]]);
@@ -125,7 +113,9 @@ function boot(storage=new Map()){
  a.click({journeyNext:'1'});assert.equal(a.run('journeyStep'),'issue');
  for(const failure of credentialJourney.failures){a.click({journeyFailure:failure.id});assert.equal(a.run('journeyStep'),failure.stage);assert(a.element('journey-detail').innerHTML.includes(failure.outcome));}
  a.click({journeyStep:'request'});assert.equal(a.run('journeyFailure'),'');
- a.listeners.keydown({key:'Enter',preventDefault(){},target:{closest:()=>({tagName:'g',dataset:{journeyStep:'present'}})}});assert.equal(a.run('journeyStep'),'present');
+ // The interactions are native buttons with keyboard activation.
+ assert(/<button [^>]*data-journey-step="present"/.test(a.element('content').innerHTML));
+ a.click({journeyStep:'present'});assert.equal(a.run('journeyStep'),'present');
  a.click({original:'o2'});assert.equal(a.run('view'),'roadmap');assert.equal(a.run('mode'),'integrated');assert(a.run("opened.has('o2')"));
  a.click({view:'usecases'});a.click({original:'s4'});assert.equal(a.run('view'),'usecases');
  assert.equal(a.run("tracked.some(i=>i.id==='credential-onboarding')"),false);
@@ -316,5 +306,72 @@ function boot(storage=new Map()){
  a.click({sampleJourney:'p02',journeyIndex:'0'});
  assert.equal(a.run('journeyId'),'credential-onboarding');
  a.click({topicReturn:'1'});
+ // Test the Atlas controls against the released build, including the state
+ // an existing General Edition reader brings along on the same origin.
+ const atlas=boot();
+ const escaped=value=>atlas.run('esc('+JSON.stringify(value)+')');
+ const segment=atlas.run('scopes()');
+ assert(segment.includes('data-view="frontier" aria-pressed="false">Frontier</button>'));
+ assert(nav.includes('data-view="frontier">Frontier<span data-icon="frontier"></span>'));
+ atlas.click({view:'frontier'});
+ for(const t of data.frontier.topics){
+  const card=atlas.run('frontierCard(DATA.frontier.topics.find(t=>t.id==='+JSON.stringify(t.id)+'),1)');
+  for(const question of t.questions)assert(card.includes(escaped(question)),t.id+' '+question);
+  for(const source of t.sources)assert(card.includes('href="'+escaped(source.url)+'"'),source.url);
+ }
+ for(const columns of [1,2,3]){
+  const heights=data.frontier.topics.map((_,n)=>260+n*7);
+  const offsets=()=>Array.from(atlas.run('stackOffsets('+JSON.stringify(heights)+','+columns+',16)'));
+  const start=offsets();
+  for(let i=0;i<heights.length;i++){
+   heights[i]+=300;
+   const expanded=offsets();
+   expanded.forEach((top,n)=>assert.equal(top-start[n],n>i&&(n-i)%columns===0?300:0));
+   heights[i]-=300;
+  }
+ }
+ atlas.click({mode:'full'});
+ assert.equal(atlas.run('view'),'roadmap');
+ assert.equal(atlas.run('mode'),'full');
+ atlas.click({view:'usecases'});
+ for(const journey of data.journeys){
+  atlas.click({journey:journey.id});
+  for(const step of journey.stages){
+   atlas.click({journeyStep:step.id});
+   for(const id of step.specs){
+    const spec=journey.specifications.find(s=>s.id===id);
+    const url=spec.url||data.resources[id].url;
+    assert(atlas.element('journey-detail').innerHTML.includes('href="'+escaped(url)+'"'),journey.id+' '+step.id+' '+url);
+   }
+  }
+ }
+ const transfer=boot(new Map(storage));
+ transfer.click({bookmark:'p01'});
+ transfer.run("applyTheme('dark')");
+ const reloaded=boot(transfer.storage);
+ assert.equal(reloaded.run('document.documentElement.dataset.theme'),'dark');
+ reloaded.click({view:'saved'});
+ assert(reloaded.element('content').innerHTML.includes('id="session-p01"'));
+ reloaded.element('export').onclick();
+ const backup=JSON.parse(await reloaded.downloads.at(-1).blob.text());
+ assert.equal(backup.schema,1);
+ assert(backup.saved.p01&&backup.done.p01&&backup.matrix[0]);
+ for(const id of ['p01','ci1','s7'])assert.equal(backup.notes[id],incoming.notes[id]);
+ const other=boot();
+ other.listeners.input({target:{dataset:{note:'p01'},value:'newer local text'}});
+ await other.element('import-file').onchange({target:{files:[{text:async()=>JSON.stringify(backup)}]}});
+ assert(other.element('toast').textContent.includes('Kept 1 local note'));
+ const restored=boot(other.storage);
+ assert(restored.run("bookmarks.has('p01') && state.done.p01 && state.matrix[0]"));
+ assert.equal(restored.run('state.notes.p01'),'newer local text');
+ assert.equal(restored.run('state.notes.ci1'),incoming.notes.ci1);
+ assert.equal(restored.run('state.notes.s7'),incoming.notes.s7);
+ restored.element('download-html').onclick();
+ const standalone=await restored.downloads.at(-1).blob.text();
+ assert(!standalone.includes('newer local text')&&!standalone.includes(incoming.notes.ci1));
+ const offline=require('./site-test.cjs')(standalone);
+ assert.deepStrictEqual(offline.data,data);
+ assert(offline.boot().element('content').innerHTML.includes('id="session-p01"'));
+ console.log('Atlas PASS: Frontier questions, sources and column positions, journey links, bookmarks, theme, progress transfer and standalone boot.');
  console.log('Application PASS: cleaned navigation and copy; scope-consistent phase counts; 29-topic P0; archived exercise records; 110 public resources; preserved study notes;  scripts; complete global P0; six topic views; shared progress/notes; integrated briefs; priority/resource scopes; separate Frontier; all views; legacy import/reload; themes; no embedded conference archive.');
 })().catch(e=>{console.error(e);process.exit(1)});

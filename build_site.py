@@ -1,7 +1,6 @@
 """Render the editable public curriculum as a self-contained static site."""
 from pathlib import Path
-import html, json
-from urllib.parse import quote
+import base64, html, json
 from shutil import copyfile
 
 PUBLIC_URL = 'https://janakamarasena.github.io/iam-refresher-general/'
@@ -37,20 +36,49 @@ def share_metadata():
     )
 
 
+def data_url(mime, path):
+    return f'data:{mime};base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+
+
+def styles():
+    fonts = Path('assets/fonts')
+    for notice in sorted(fonts.glob('*.txt')):
+        yield '/*\n' + notice.read_text() + '\n*/'
+    for path in sorted(fonts.glob('*.woff')):
+        family, style = path.stem.split('_', 1)
+        yield (f'@font-face{{font-display:swap;font-family:{family};font-weight:{style[:3]};'
+               f'font-style:{"italic" if "Italic" in style else "normal"};'
+               f'src:url({data_url("font/woff", path)}) format("woff")}}')
+    for sheet in ('atlas.css', 'topic-enhancements.css', 'use-cases.css', 'responsive.css'):
+        yield Path(sheet).read_text()
+
+
 def render(data):
-    template=Path('template.html').read_text()
-    script='\n'.join(Path(name).read_text() for name in ['general-ui.js','source-ui.js','general-theme.js','general-review.js','frontier-ui.js','general-views.js','use-cases-ui.js','topic-enhancements-ui.js'])
-    script+='\n$("resource-total").textContent=learningResources.length;\n$("theme-toggle").onclick=()=>applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light");\napplyTheme(document.documentElement.dataset.theme||"light",false);\nif(!storageOK)toast("Storage is unavailable. Export progress to keep your notes.");\n'
-    blocks=''.join('<button data-topic="'+t['id']+'" aria-pressed="false"><strong>'+html.escape(t['title'])+'</strong><span>'+html.escape(t['description'])+'</span></button>' for t in data['topics'])
-    nav='<button data-topic="all" aria-pressed="true">All topics</button>'+''.join('<button data-topic="'+t['id']+'" aria-pressed="false">'+html.escape(t['title'])+'</button>' for t in data['topics'])
-    icon=Path('brand-icon.svg').read_text().strip()
-    favicon=icon.replace('>', '><style>svg{color:#283446}.brand-orbit{stroke:#2f7965}@media(prefers-color-scheme:dark){svg{color:#e2e7f1}.brand-orbit{stroke:#89cdbf}}</style>',1)
-    favicon='data:image/svg+xml,'+quote(favicon,safe='')
-    content=json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</','<\\/')
-    template=template.replace('__JOURNEY_STYLES__',Path('use-cases.css').read_text()+'\n'+Path('topic-enhancements.css').read_text())
-    result=template.replace('__SHARE_METADATA__',share_metadata()).replace('__BRAND_ICON__',icon).replace('__FAVICON__',favicon).replace('__CURRICULUM__',content).replace('__APP_SCRIPT__',script).replace('__TOPIC_BLOCKS__',blocks).replace('__TOPIC_NAV__',nav).replace('__UPDATED__',data['edition']['updated'])
-    result=result.replace('__P0_TOTAL__',str(len(data['p0']))).replace('__RESOURCE_TOTAL__',str(len(data['resources'])))
-    assert all(marker not in result for marker in ('__SHARE_METADATA__','__P0_TOTAL__','__RESOURCE_TOTAL__','__JOURNEY_STYLES__','__BRAND_ICON__','__FAVICON__','__CURRICULUM__','__APP_SCRIPT__','__TOPIC_BLOCKS__','__TOPIC_NAV__','__UPDATED__'))
+    scripts = ['atlas-art', 'general-ui', 'source-ui', 'general-theme', 'general-review',
+               'frontier-ui', 'general-views', 'use-cases-ui', 'topic-enhancements-ui', 'atlas-ui']
+    values = {
+        'SHARE_METADATA': share_metadata(),
+        'BRAND_ICON': Path('brand-icon.svg').read_text().strip(),
+        'FAVICON': data_url('image/svg+xml', Path('brand-icon.svg')),
+        'STYLES': '\n'.join(styles()),
+        'UPDATED': html.escape(data['edition']['updated']),
+        'RESOURCE_TOTAL': len(data['resources']),
+        'CASES': len(data['journeys']),
+        'TOTAL': sum(len(data[k]) for k in ('p0','overlays','depth')),
+        'P0_TOTAL': len(data['p0']),
+        'P1_TOTAL': len(data['overlays']),
+        'P2_TOTAL': len(data['depth']),
+        'TOPIC_DESCRIPTIONS': ''.join(
+            '<p><strong>' + html.escape(t['title']) + '</strong> ' + html.escape(t['description']) + '</p>'
+            for t in data['topics']),
+        'APP_SCRIPT': "'use strict';\n" + '\n'.join(Path(name + '.js').read_text() for name in scripts),
+        'CURRICULUM': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<',r'\u003c'),
+    }
+    result = Path('template.html').read_text()
+    for key, value in values.items():
+        token = '__' + key + '__'
+        assert token in result, token
+        result = result.replace(token, str(value))
     Path('dist').mkdir(exist_ok=True)
     copyfile(Path('assets') / SHARE_IMAGE, Path('dist') / SHARE_IMAGE)
     Path('dist/index.html').write_text(result)
