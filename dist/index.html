@@ -45,7 +45,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -141,7 +141,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -237,7 +237,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -385,6 +385,7 @@ kbd{min-width:24px;text-align:center;padding:4px;background:var(--sub);border:1p
 .t4{--tone:#bd4d39;--wash:#ffede9}
 .t5{--tone:#18678d;--wash:#e6f4fc}
 .tile{position:relative;isolation:isolate;overflow:hidden;flex-direction:column;align-items:start;gap:13px;padding:16px 15px;border:1px solid color-mix(in srgb,var(--tone) 14%,transparent);border-radius:13px;background:var(--wash);min-height:114px;font-size:.98rem;font-weight:700;letter-spacing:-.015em;line-height:1.24}
+@container(min-width:961px){.areas .tile{justify-content:start}}
 .tile .i{color:var(--tone)}
 .waves{position:absolute;bottom:-10px;right:-6px;color:var(--tone);width:62%;opacity:.25;z-index:-1;pointer-events:none}
 .tile:hover,.tile[aria-pressed=true]{border-color:var(--tone);color:var(--ink);box-shadow:0 3px 10px #1638740c}
@@ -445,6 +446,7 @@ summary small{font-weight:400;margin-top:4px}
 .related{display:flex;width:100%;gap:9px;justify-content:start;text-align:left;padding:10px 0;color:var(--a);font-weight:700;overflow-wrap:anywhere;font-size:.94rem}
 .related:hover{text-decoration:underline}
 .related .icon-next{margin-left:auto}
+#transfer-status{margin:12px 0;padding:10px 12px;background:var(--tint);border-radius:8px}
 #toast{position:fixed;z-index:10;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:.9rem;box-shadow:0 3px 16px #10122325;max-width:90%;width:max-content}
 dialog{width:min(550px,93cqw);max-height:83dvh;background:var(--panel);color:var(--ink);padding:0 24px 24px;border-radius:18px;border:1px solid var(--line);box-shadow:0 20px 90px #0e1b3b33;margin:auto}
 dialog::backdrop{background:#0d172a80;backdrop-filter:blur(3px)}
@@ -1052,11 +1054,14 @@ header nav .icon-frontier{display:block;width:1em;height:1em;stroke-width:2;tran
   <div class="flex"><h2 id="progress-title">Your progress</h2><form method="dialog"><button class="ib" aria-label="Close"><span data-icon="x"></span></button></form></div>
   <p>Notes, bookmarks and progress stay in this browser. Use Export to keep a copy. Import merges progress and fills empty notes.</p>
   <div class="chips"><button class="control" id="export">Export progress</button><button class="control" id="import">Import</button><button class="control" id="print">Print</button></div>
+  <p id="transfer-status" role="status" hidden></p>
   <div class="stats"><b>29</b><span>P0 topics</span><b>6</b><span>P1 topics</span><b>4</b><span>P2 topics</span><b id="resource-total">110</b><span>resources</span></div>
   <div id="phase-list"></div>
   <div id="scope-note"></div>
   <details><summary>Browse by topic or priority</summary>
-    <p>P0 covers core topics. P1 adds related topics. P2 adds optional depth and the wider reference shelf. Frontier is a separate reference.</p>
+    <p><strong>Refresh the domain. Connect the architecture.</strong></p>
+    <p>A reference library for IAM standards. Browse in any order.</p>
+    <p>P0 covers core IAM topics. P1 adds related topics and complementary references. P2 adds optional depth and the wider reference shelf. Frontier is a separate reference, outside these priorities.</p>
     <p>Explore the specifications, see how they fit together in real use cases, and follow what’s still taking shape. Progress and notes are shared across views.</p>
     <p><strong>Authentication &amp; Sessions</strong> Authenticators, assurance, browser security, proofing and recovery.</p><p><strong>Federation &amp; Trust</strong> Trust chains, metadata, signals, attestations and ecosystem governance.</p><p><strong>Credentials, Wallets &amp; EUDI</strong> Credential models, formats, protocols, privacy and wallet ecosystems.</p><p><strong>Authorization &amp; Policy</strong> Decisions, enforcement, delegation, policy models and continuous authority.</p><p><strong>Agent Systems &amp; Identity</strong> Runtimes, tools, protocols, workload identity and agent authority.</p><p><strong>Identity Lifecycle &amp; Governance</strong> Provisioning, ownership, enterprise interoperability and non-human identities.</p>
   </details>
@@ -1134,7 +1139,15 @@ let topicsBeforeIndex=null;
 const learningResources=Object.keys(DATA.resources).map(id=>resourceRecord(id));
 const opened=new Set();
 let toastTimer;
-function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
+function toast(message){
+ const target=$('progress').open ? $('transfer-status') : $('toast');
+ target.textContent=message;
+ target.hidden=false;
+ if(target===$('toast')){
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>target.hidden=true,4000);
+ }
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storageOK=false;toast('Storage is unavailable. Export progress to keep your work.')}updateProgress()}
 function priorityAllowed(i){return mode==='critical'?i.priority==='P0':mode==='integrated'?i.priority!=='P2':true}
 function topicAllowed(i){return topic==='all'||i.topicIds?.includes(topic)}
@@ -1345,7 +1358,31 @@ $('search').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase
 function download(name,text,type){const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('export').onclick=()=>{download('iam-general-progress.json',JSON.stringify({schema:1,edition:'general',exportedAt:new Date().toISOString(),...state,saved:savedTopics()},null,2),'application/json');toast('Progress and notes exported.')};
 $('import').onclick=()=>$('import-file').click();
-$('import-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const input=JSON.parse(await file.text());if(input.schema!==1||!input.done||!input.notes)throw Error('Unsupported progress file');const incoming=normalize(input);for(const [k,v] of Object.entries(incoming.done))if(v)state.done[k]=true;for(const [k,v] of Object.entries(incoming.notes))if(v&&!state.notes[k])state.notes[k]=v;for(const [k,v] of Object.entries(incoming.matrix))if(v)state.matrix[k]=true;addBookmarks(input.saved);saveBookmarks();save();render();toast('Imported and merged. Existing topic and integrated-brief notes are retained.')}catch(err){toast('Could not import. Choose an exported IAM progress JSON file.')}e.target.value=''};
+$('import-file').onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  const input=JSON.parse(await file.text());
+  if(input.schema!==1||!input.done||!input.notes)throw Error('Unsupported progress file');
+  const incoming=normalize(input);
+  for(const [k,v] of Object.entries(incoming.done))if(v)state.done[k]=true;
+  let conflicts=0;
+  for(const [k,v] of Object.entries(incoming.notes)){
+   if(v&&!state.notes[k])state.notes[k]=v;
+   else if(v&&state.notes[k]!==v)conflicts++;
+  }
+  for(const [k,v] of Object.entries(incoming.matrix))if(v)state.matrix[k]=true;
+  addBookmarks(input.saved);
+  saveBookmarks();
+  save();
+  render();
+  const kept=conflicts ? ' Kept '+conflicts+' local note'+(conflicts===1?'':'s')+' that differed from the file.' : '';
+  toast((storageOK?'Progress merged.':'Merged in this tab. Export a copy before closing it.')+kept);
+ }catch(err){
+  toast('Could not import. Choose an exported IAM progress JSON file.');
+ }
+ e.target.value='';
+};
 $('print').onclick=()=>{$('progress').close();window.print()};
 // Capture the original document once, before personal data reaches the UI.
 const standalone='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -1684,7 +1721,7 @@ function savedTopics() {
 }
 function saveBookmarks() {
   try { localStorage.setItem(bookmarkKey, JSON.stringify(savedTopics())); }
-  catch { toast('Storage is unavailable. Export progress to keep your bookmarks.'); }
+  catch { storageOK=false; toast('Storage is unavailable. Export progress to keep your bookmarks.'); }
 }
 function toggleBookmark(id, button) {
   if (bookmarks.has(id)) bookmarks.delete(id);
@@ -1809,6 +1846,7 @@ function render() {
 }
 
 function progressDialog() {
+  $('transfer-status').hidden=true;
   $('scope-note').textContent=view==='frontier'?'Open problems and developing approaches. Frontier topics are outside the priority filters.':'Topic groups in the current scope · '+scopeTitle();
   $('phase-list').innerHTML=phaseMap();
   $('progress').showModal();

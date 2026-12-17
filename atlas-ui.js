@@ -13,7 +13,7 @@ function savedTopics() {
 }
 function saveBookmarks() {
   try { localStorage.setItem(bookmarkKey, JSON.stringify(savedTopics())); }
-  catch { toast('Storage is unavailable. Export progress to keep your bookmarks.'); }
+  catch { storageOK=false; toast('Storage is unavailable. Export progress to keep your bookmarks.'); }
 }
 function toggleBookmark(id, button) {
   if (bookmarks.has(id)) bookmarks.delete(id);
@@ -138,6 +138,7 @@ function render() {
 }
 
 function progressDialog() {
+  $('transfer-status').hidden=true;
   $('scope-note').textContent=view==='frontier'?'Open problems and developing approaches. Frontier topics are outside the priority filters.':'Topic groups in the current scope · '+scopeTitle();
   $('phase-list').innerHTML=phaseMap();
   $('progress').showModal();

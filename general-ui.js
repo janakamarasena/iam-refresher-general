@@ -26,7 +26,15 @@ let topicsBeforeIndex=null;
 const learningResources=Object.keys(DATA.resources).map(id=>resourceRecord(id));
 const opened=new Set();
 let toastTimer;
-function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
+function toast(message){
+ const target=$('progress').open ? $('transfer-status') : $('toast');
+ target.textContent=message;
+ target.hidden=false;
+ if(target===$('toast')){
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>target.hidden=true,4000);
+ }
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storageOK=false;toast('Storage is unavailable. Export progress to keep your work.')}updateProgress()}
 function priorityAllowed(i){return mode==='critical'?i.priority==='P0':mode==='integrated'?i.priority!=='P2':true}
 function topicAllowed(i){return topic==='all'||i.topicIds?.includes(topic)}
@@ -237,7 +245,31 @@ $('search').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase
 function download(name,text,type){const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('export').onclick=()=>{download('iam-general-progress.json',JSON.stringify({schema:1,edition:'general',exportedAt:new Date().toISOString(),...state,saved:savedTopics()},null,2),'application/json');toast('Progress and notes exported.')};
 $('import').onclick=()=>$('import-file').click();
-$('import-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const input=JSON.parse(await file.text());if(input.schema!==1||!input.done||!input.notes)throw Error('Unsupported progress file');const incoming=normalize(input);for(const [k,v] of Object.entries(incoming.done))if(v)state.done[k]=true;for(const [k,v] of Object.entries(incoming.notes))if(v&&!state.notes[k])state.notes[k]=v;for(const [k,v] of Object.entries(incoming.matrix))if(v)state.matrix[k]=true;addBookmarks(input.saved);saveBookmarks();save();render();toast('Imported and merged. Existing topic and integrated-brief notes are retained.')}catch(err){toast('Could not import. Choose an exported IAM progress JSON file.')}e.target.value=''};
+$('import-file').onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  const input=JSON.parse(await file.text());
+  if(input.schema!==1||!input.done||!input.notes)throw Error('Unsupported progress file');
+  const incoming=normalize(input);
+  for(const [k,v] of Object.entries(incoming.done))if(v)state.done[k]=true;
+  let conflicts=0;
+  for(const [k,v] of Object.entries(incoming.notes)){
+   if(v&&!state.notes[k])state.notes[k]=v;
+   else if(v&&state.notes[k]!==v)conflicts++;
+  }
+  for(const [k,v] of Object.entries(incoming.matrix))if(v)state.matrix[k]=true;
+  addBookmarks(input.saved);
+  saveBookmarks();
+  save();
+  render();
+  const kept=conflicts ? ' Kept '+conflicts+' local note'+(conflicts===1?'':'s')+' that differed from the file.' : '';
+  toast((storageOK?'Progress merged.':'Merged in this tab. Export a copy before closing it.')+kept);
+ }catch(err){
+  toast('Could not import. Choose an exported IAM progress JSON file.');
+ }
+ e.target.value='';
+};
 $('print').onclick=()=>{$('progress').close();window.print()};
 // Capture the original document once, before personal data reaches the UI.
 const standalone='<!DOCTYPE html>\n'+document.documentElement.outerHTML;

@@ -360,6 +360,7 @@ const {data,boot}=require('./site-test.cjs')(html);
  const other=boot();
  other.listeners.input({target:{dataset:{note:'p01'},value:'newer local text'}});
  await other.element('import-file').onchange({target:{files:[{text:async()=>JSON.stringify(backup)}]}});
+ assert(other.element('toast').textContent.includes('Kept 1 local note'));
  const restored=boot(other.storage);
  assert(restored.run("bookmarks.has('p01') && state.done.p01 && state.matrix[0]"));
  assert.equal(restored.run('state.notes.p01'),'newer local text');

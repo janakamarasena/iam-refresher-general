@@ -66,6 +66,7 @@ kbd{min-width:24px;text-align:center;padding:4px;background:var(--sub);border:1p
 .t4{--tone:#bd4d39;--wash:#ffede9}
 .t5{--tone:#18678d;--wash:#e6f4fc}
 .tile{position:relative;isolation:isolate;overflow:hidden;flex-direction:column;align-items:start;gap:13px;padding:16px 15px;border:1px solid color-mix(in srgb,var(--tone) 14%,transparent);border-radius:13px;background:var(--wash);min-height:114px;font-size:.98rem;font-weight:700;letter-spacing:-.015em;line-height:1.24}
+@container(min-width:961px){.areas .tile{justify-content:start}}
 .tile .i{color:var(--tone)}
 .waves{position:absolute;bottom:-10px;right:-6px;color:var(--tone);width:62%;opacity:.25;z-index:-1;pointer-events:none}
 .tile:hover,.tile[aria-pressed=true]{border-color:var(--tone);color:var(--ink);box-shadow:0 3px 10px #1638740c}
@@ -126,6 +127,7 @@ summary small{font-weight:400;margin-top:4px}
 .related{display:flex;width:100%;gap:9px;justify-content:start;text-align:left;padding:10px 0;color:var(--a);font-weight:700;overflow-wrap:anywhere;font-size:.94rem}
 .related:hover{text-decoration:underline}
 .related .icon-next{margin-left:auto}
+#transfer-status{margin:12px 0;padding:10px 12px;background:var(--tint);border-radius:8px}
 #toast{position:fixed;z-index:10;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:.9rem;box-shadow:0 3px 16px #10122325;max-width:90%;width:max-content}
 dialog{width:min(550px,93cqw);max-height:83dvh;background:var(--panel);color:var(--ink);padding:0 24px 24px;border-radius:18px;border:1px solid var(--line);box-shadow:0 20px 90px #0e1b3b33;margin:auto}
 dialog::backdrop{background:#0d172a80;backdrop-filter:blur(3px)}

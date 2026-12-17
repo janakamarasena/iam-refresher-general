@@ -68,6 +68,7 @@ function capture(page) {
   const keys=run('allowedResources().map(r=>r.id)');
   assert.equal(articles().length,keys.length);
   articles().forEach((card,i)=>put('resource '+keys[i],card));
+  put('Reading approach glossary',rendered().replace(/<article\b[\s\S]*?<\/article>/g,''));
   click({view:'frontier'});
   for(const card of articles()) put('frontier '+card.match(/id="([^"]+)"/)[1],card);
   put('Frontier evidence and venues',element('topic-control').innerHTML+rendered().replace(/<article\b[\s\S]*?<\/article>/g,''));
@@ -94,6 +95,9 @@ function capture(page) {
   return out;
 }
 const expected=capture(before), actual=capture(after);
+// Preserve the original reading sequence as well as each topic's body.
+const order=sections=>[...sections.keys()].filter(k=>k.startsWith('topic '));
+assert.deepEqual(order(actual),order(expected));
 let checked=0,links=0;
 const missing=[];
 for (const [scope,items] of expected) {
