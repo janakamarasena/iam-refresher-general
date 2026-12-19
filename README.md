@@ -1,6 +1,6 @@
 # IAM Refresher · General Edition
 
-A reference library for identity and access management standards. Browse topics
+[IAM Refresher](https://iam-refresher.byj3k.xyz/) is a reference library for identity and access management standards. Browse topics
 by priority or area, explore five interactive use cases, and follow emerging
 work in Frontier. Open any topic in place, save it for later or mark it reviewed.
 The progress circle opens notes and progress tools, group navigation and a guide
@@ -18,6 +18,17 @@ internet connection.
 python3 build_site.py
 node test_general.cjs
 ```
+
+For a hosted build run `python3 build_site.py --web`, then `node test_general.cjs`.
+Cloudflare Workers and GitHub Actions select this mode automatically. The
+homepage puts preview metadata first and loads the same code and styles from
+local assets. The separate `iam-refresher-general.html` download is self-contained.
+Use the default build for the committed `dist/` files.
+
+The canonical URL is https://iam-refresher.byj3k.xyz/. Keep the GitHub Pages
+mirror compatible with its project path. The link card uses the 1200 × 630
+JPEG rendered from `assets/preview.html` and the existing Atlas artwork.
+Keep old preview image URLs available for cached links.
 
 Publish the contents of `dist/` to any static host. The site has no server,
 sign-in requirement or database. Progress and notes stay in each browser.

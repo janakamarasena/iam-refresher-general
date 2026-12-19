@@ -1,0 +1,39 @@
+// The DOM tests use the standalone copy. Verify the online page ships
+// the same application, curriculum, styles and share metadata before using it.
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const read = file => fs.readFileSync('dist/' + file, 'utf8');
+const html = read('index.html');
+const firstKB = Buffer.from(html).subarray(0, 1024).toString();
+const url = 'https://iam-refresher.byj3k.xyz/';
+const image = url + 'iam-refresher-atlas.jpg';
+for (const field of ['title', 'description', 'url', 'image', 'type']) {
+  assert(firstKB.includes('property="og:' + field + '" content="'), 'Late or missing og:' + field);
+}
+assert(firstKB.includes('property="og:image" content="' + image + '"'));
+assert(firstKB.includes('property="og:url" content="' + url + '"'));
+assert(html.includes('name="twitter:image" content="' + image + '"'));
+assert(html.includes('rel="canonical" href="' + url + '"'));
+assert(fs.readFileSync('dist/' + new URL(image).pathname.slice(1)).readUInt16BE() === 0xffd8);
+assert(fs.statSync('dist/favicon.ico').size > 0);
+
+function readBuild() {
+  if (html.includes('<script id="curriculum"')) return html;
+  assert(Buffer.byteLength(html) < 32768, 'Keep the hosted HTML compact');
+  assert(firstKB.includes('<title>') && html.substring(0,4096).includes('</head>'));
+  assert(html.includes('data-file="iam-refresher-general.html"'));
+  const offline = read('iam-refresher-general.html');
+  const css = read(html.match(/rel="stylesheet" href="(library-[a-f0-9]+\.css)"/)[1]);
+  const js = read(html.match(/<script src="(library-[a-f0-9]+\.js)"/)[1]);
+  new (require('node:vm').Script)(js);
+  const data = offline.match(/<script id="curriculum" type="application\/json">([^\n]+)<\/script>/)[1];
+  const code = offline.split("const DATA=JSON.parse(document.getElementById('curriculum').textContent);\n")[1].split('\n</script>')[0];
+  assert(read('sitemap.xml').includes('<loc>' + url + '</loc>'));
+  assert(read('robots.txt').includes('Sitemap: ' + url + 'sitemap.xml'));
+  assert(offline.includes('<style>\n' + css + '\n</style>'), 'Online and offline CSS differ');
+  assert(js === "'use strict';\nconst DATA=" + data + ';\n' + code, 'Online and offline library differ');
+  assert(html.split('<link rel="icon"')[0] === offline.split('<link rel="icon"')[0]);
+  console.log('Hosted preview PASS: early metadata, image, compact HTML and offline parity.');
+  return offline;
+}
+module.exports = readBuild();

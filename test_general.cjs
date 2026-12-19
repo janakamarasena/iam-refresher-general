@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const html=fs.readFileSync('dist/index.html','utf8');
+const html=require('./test_build.cjs');
 const {data,boot}=require('./site-test.cjs')(html);
 (async()=>{
  const untouchedConference=JSON.stringify({done:{p01:true},notes:{p01:'conference only'},matrix:{0:true}});

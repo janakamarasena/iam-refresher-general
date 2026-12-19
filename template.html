@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" itemscope itemtype="https://schema.org/WebPage">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="__FAVICON__">
-<meta name="theme-color" content="#101523">
 __SHARE_METADATA__
+<link rel="icon" href="__FAVICON__">
+<meta name="theme-color" content="#101523">
 <script>
 (function(){try{var saved=localStorage.getItem('iam-refresher-theme-v1');document.documentElement.dataset.theme=saved==='light'||saved==='dark'?saved:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}})();
 </script>
-<style>
 __STYLES__
-</style>
 </head>
 <body>
 <div id="view" class="atlas">
@@ -44,9 +42,9 @@ __STYLES__
     </div>
   </section>
   <div class="wrap" id="topic-control"></div>
-  <div id="content" class="wrap" tabindex="-1"></div>
+  <div id="content" class="wrap" tabindex="-1">__NO_SCRIPT__</div>
 </main>
-<footer><div class="wrap flex foot"><span>General Edition · __UPDATED__</span><button id="download-html">Download standalone HTML</button><span id="resource-index-tools"><span class="separator" aria-hidden="true">|</span><button type="button" data-resource-index="1">All resources</button></span><span id="changelog-tools"><span class="separator" aria-hidden="true">|</span><button data-view="changelog">Changelog</button></span><button data-tools="progress" aria-haspopup="dialog">Progress &amp; notes</button></div></footer>
+<footer><div class="wrap flex foot"><span>General Edition · __UPDATED__</span><button id="download-html"__DOWNLOAD__>Download standalone HTML</button><span id="resource-index-tools"><span class="separator" aria-hidden="true">|</span><button type="button" data-resource-index="1">All resources</button></span><span id="changelog-tools"><span class="separator" aria-hidden="true">|</span><button data-view="changelog">Changelog</button></span><button data-tools="progress" aria-haspopup="dialog">Progress &amp; notes</button></div></footer>
 <dialog id="progress" aria-labelledby="progress-title">
   <div class="flex"><h2 id="progress-title">Your progress</h2><form method="dialog"><button class="ib" aria-label="Close"><span data-icon="x"></span></button></form></div>
   <p>Notes, bookmarks and progress stay in this browser. Use Export to keep a copy. Import merges progress and fills empty notes.</p>
@@ -66,9 +64,6 @@ __STYLES__
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <div id="toast" hidden role="status"></div>
 </div>
-<script id="curriculum" type="application/json">__CURRICULUM__</script>
-<script>
-__APP_SCRIPT__
-</script>
+__LIBRARY__
 </body>
 </html>

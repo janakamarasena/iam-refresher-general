@@ -1,5 +1,4 @@
 'use strict';
-const DATA=JSON.parse(document.getElementById('curriculum').textContent);
 const KEY='iam-refresher-general-v1';
 const all=[...DATA.p0,...DATA.overlays,...DATA.depth];
 const tracked=[...all,...DATA.legacyProgress.exerciseIds.map(id=>({id})),...DATA.integratedBriefs];
@@ -271,9 +270,18 @@ $('import-file').onchange=async e=>{
  e.target.value='';
 };
 $('print').onclick=()=>{$('progress').close();window.print()};
-// Capture the original document once, before personal data reaches the UI.
-const standalone='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+// The hosted page has a prebuilt offline copy. In that copy, capture the
+// original document before any personal state reaches the UI.
+const downloadFile=$('download-html').dataset?.file;
+const standalone=downloadFile ? null : '<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 $('download-html').onclick=()=>{
- download('iam-refresher-general.html',standalone,'text/html');
+ if(downloadFile){
+  const link=document.createElement('a');
+  link.href=downloadFile;
+  link.download=downloadFile;
+  link.click();
+ }else{
+  download('iam-refresher-general.html',standalone,'text/html');
+ }
  toast('Standalone HTML downloaded. Export personal progress separately.');
 };

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>IAM Refresher preview artwork</title>
+<style>
+@font-face{font-family:DMSans;src:url(fonts/DMSans_700Bold.woff);font-weight:700}
+@font-face{font-family:DMSans;src:url(fonts/DMSans_400Regular.woff)}
+@font-face{font-family:Lora;src:url(fonts/Lora_400Regular.woff)}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:1200px;height:630px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#16233d;font:400 36px/1.32 DMSans,sans-serif;background:linear-gradient(105deg,#fafcff 20%,#eff5ff 62%,#dfecff);padding-left:74px}
+header{display:flex;align-items:center;gap:17px;font-size:25px;color:#2455c7;letter-spacing:4px;font-weight:700}
+img{width:63px;height:63px}
+h1{font:400 94px/1.09 Lora,serif;letter-spacing:-5px;margin:43px 0 19px}
+p{margin:0;color:#43516a;letter-spacing:-1px}
+footer{display:flex;align-items:center;gap:20px;font-size:27px;color:#2455c7;margin-top:56px;font-weight:700}
+i{background:#9db4de;width:7px;height:7px;border-radius:50%}
+.art{position:absolute;width:1170px;right:-319px;top:64px;mask-image:linear-gradient(90deg,transparent 26%,#000 45%)}
+header,p,footer,h1{position:relative}
+</style>
+<main>
+  <header><img src="../brand-icon.svg" alt="">GENERAL EDITION</header>
+  <h1>IAM Refresher</h1>
+  <p>A reference library for<br>identity and access management</p>
+  <footer>Topics <i></i> Use cases <i></i> Frontier</footer>
+</main>
+<script src="../atlas-art.js"></script>
+<script>document.querySelector('main').insertAdjacentHTML('afterbegin', art())</script>
+</html>

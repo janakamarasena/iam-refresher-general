@@ -11,7 +11,7 @@ assert.equal(createHash('sha256').update(baseline).digest('hex'),
   '51454d3dc0914efe6037139043d050cb7e6ea9522c22b1a30e213c4d1ebfe161',
   'Expected the original General Edition build at ' + revision);
 const before = loadPage(baseline);
-const after = loadPage(fs.readFileSync('dist/index.html','utf8'));
+const after = loadPage(require('./test_build.cjs'));
 
 // Edition date/version and additional release notes are the only data exceptions.
 const {edition, changelog, ...original} = before.data;
