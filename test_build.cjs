@@ -22,9 +22,25 @@ function readBuild() {
   assert(Buffer.byteLength(html) < 32768, 'Keep the hosted HTML compact');
   assert(firstKB.includes('<title>') && html.substring(0,4096).includes('</head>'));
   assert(html.includes('data-file="iam-refresher-general.html"'));
-  const routes = read('_redirects').trim().split('\n');
-  assert(routes.includes('/library / 200'), 'Serve the full homepage at /library');
-  assert(routes.includes('/library/ /library 301'), 'Keep asset paths relative to the root');
+  if (fs.existsSync('dist/_redirects')) assert.doesNotMatch(read('_redirects'), /^\/library\/?\s/m);
+  assert(html.includes('property="og:locale" content="en_US"'));
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+  assert.equal(schema['@type'], 'WebSite');
+  assert.equal(schema.url, url);
+  assert.equal(schema.image, image);
+  assert(html.includes('rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg"'));
+  assert.equal(read('favicon.svg'), fs.readFileSync('brand-icon.svg', 'utf8'));
+  assert(html.includes('rel="manifest" href="site.webmanifest"'));
+  const manifest = JSON.parse(read('site.webmanifest'));
+  assert.equal(manifest.start_url, './');
+  assert.deepEqual(manifest.icons.map(icon => icon.sizes), ['192x192', '512x512']);
+  for (const [name, size] of [['favicon-32x32.png', 32], ['apple-touch-icon.png', 180],
+                             ...manifest.icons.map(icon => [icon.src, parseInt(icon.sizes, 10)])]) {
+    if (size < 192) assert(html.includes(`sizes="${size}x${size}" href="${name}"`));
+    const bytes = fs.readFileSync('dist/' + name);
+    assert.equal(bytes.readUInt32BE(0), 0x89504e47);
+    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [size, size]);
+  }
   const offline = read('iam-refresher-general.html');
   const hero = 'iam-fingerprint.png';
   const visibleMarkup = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');

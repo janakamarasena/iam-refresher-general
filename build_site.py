@@ -24,6 +24,7 @@ def share_metadata():
         'og:url': PUBLIC_URL,
         'og:image': PUBLIC_URL + SHARE_IMAGE,
         'og:type': 'website',
+        'og:locale': 'en_US',
         'og:site_name': 'IAM Refresher',
         'og:image:secure_url': PUBLIC_URL + SHARE_IMAGE,
         'og:image:type': 'image/jpeg',
@@ -49,6 +50,36 @@ def share_metadata():
            f'<meta itemprop="name" content="{html.escape(TITLE)}">']
         + [f'<meta name="{key}" content="{html.escape(value)}">' for key, value in names.items()]
     )
+
+
+def hosted_metadata():
+    # Keep the browser and home-screen assets relative for the GitHub Pages mirror.
+    copyfile('brand-icon.svg', DIST / 'favicon.svg')
+    for name in ('favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'):
+        copyfile(Path('assets') / name, DIST / name)
+    manifest = {
+        'name': TITLE, 'short_name': 'IAM Refresher', 'description': DESCRIPTION,
+        'start_url': './', 'scope': './', 'display': 'standalone',
+        'background_color': '#ffffff', 'theme_color': '#101523',
+        'icons': [
+            {'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'}
+            for n in (192, 512)
+        ],
+    }
+    (DIST / 'site.webmanifest').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    site = {
+        '@context': 'https://schema.org', '@type': 'WebSite',
+        'name': 'IAM Refresher', 'alternateName': TITLE, 'url': PUBLIC_URL,
+        'description': DESCRIPTION, 'inLanguage': 'en-US', 'image': PUBLIC_URL + SHARE_IMAGE,
+    }
+    structured = json.dumps(site, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    return '\n'.join([
+        '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">',
+        '<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">',
+        '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">',
+        '<link rel="manifest" href="site.webmanifest">',
+        f'<script type="application/ld+json">{structured}</script>',
+    ])
 
 
 def data_url(mime, path):
@@ -89,6 +120,7 @@ def render(data, web=False):
     values = {
         'SHARE_METADATA': share_metadata(),
         'BRAND_ICON': Path('brand-icon.svg').read_text().strip(),
+        'HOSTED_METADATA': '',
         'FAVICON': data_url('image/svg+xml', Path('brand-icon.svg')),
         'STYLES': f'<style>\n{css}\n</style>',
         'LIBRARY': inline,
@@ -117,6 +149,10 @@ def render(data, web=False):
         return result
 
     DIST.mkdir(exist_ok=True)
+    # Clean up only the retired alias when reusing an older build directory.
+    routes = DIST / '_redirects'
+    if routes.is_file() and routes.read_text().splitlines() == ['/library / 200', '/library/ /library 301']:
+        routes.unlink()
     # Retain the previous image URL for messages that cached the old metadata.
     for filename in (SHARE_IMAGE, 'iam-refresher-preview.jpg', 'favicon.ico'):
         copyfile(Path('assets') / filename, DIST / filename)
@@ -125,9 +161,6 @@ def render(data, web=False):
     if web:
         (DIST / OFFLINE_FILE).write_text(offline, encoding='utf-8')
         copyfile(Path('assets') / HERO_IMAGE, DIST / HERO_IMAGE)
-        # Serve the deployed homepage itself, including production-only analytics.
-        # Normalize the trailing slash so relative asset URLs resolve at the root.
-        (DIST / '_redirects').write_text('/library / 200\n/library/ /library 301\n', encoding='utf-8')
         # Give crawlers one canonical page, even when the library is mirrored.
         (DIST / 'sitemap.xml').write_text(
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
@@ -143,6 +176,7 @@ def render(data, web=False):
             STYLES=f'<link rel="stylesheet" href="{sheet}">',
             LIBRARY=f'<script src="{script}"></script>',
             FAVICON='favicon.ico',
+            HOSTED_METADATA=hosted_metadata(),
             DOWNLOAD=f' data-file="{OFFLINE_FILE}"',
             # Some preview services select an actual page image instead of og:image.
             HERO_ART=(

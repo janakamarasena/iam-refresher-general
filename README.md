@@ -25,10 +25,11 @@ homepage puts preview metadata first and loads the same code and styles from
 local assets. The separate `iam-refresher-general.html` download is self-contained.
 Use the default build for the committed `dist/` files.
 
-The canonical URL is https://iam-refresher.byj3k.xyz/. Cloudflare also serves
-the same homepage directly at `/library` using a status-200 rewrite. Both
-addresses share the same local progress and notes. Keep the GitHub Pages
-mirror compatible with its project path. The link card uses the 1200 × 630
+The canonical URL is https://iam-refresher.byj3k.xyz/. Keep the GitHub Pages
+mirror compatible with its project path. The hosted build uses `brand-icon.svg`
+for the SVG favicon. Keep its 32 px favicon, 180 px Apple touch icon and 192
+and 512 px manifest icons in `assets/` in sync with the brand mark.
+The link card uses the 1200 × 630
 JPEG rendered from `assets/preview.html` and the existing Atlas artwork.
 The hosted hero also uses a regular image for readers that select artwork
 from the page. When changing `art()` in `atlas-art.js`, export it at 1240 × 530
