@@ -125,6 +125,9 @@ def render(data, web=False):
     if web:
         (DIST / OFFLINE_FILE).write_text(offline, encoding='utf-8')
         copyfile(Path('assets') / HERO_IMAGE, DIST / HERO_IMAGE)
+        # Serve the deployed homepage itself, including production-only analytics.
+        # Normalize the trailing slash so relative asset URLs resolve at the root.
+        (DIST / '_redirects').write_text('/library / 200\n/library/ /library 301\n', encoding='utf-8')
         # Give crawlers one canonical page, even when the library is mirrored.
         (DIST / 'sitemap.xml').write_text(
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '

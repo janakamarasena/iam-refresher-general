@@ -22,6 +22,9 @@ function readBuild() {
   assert(Buffer.byteLength(html) < 32768, 'Keep the hosted HTML compact');
   assert(firstKB.includes('<title>') && html.substring(0,4096).includes('</head>'));
   assert(html.includes('data-file="iam-refresher-general.html"'));
+  const routes = read('_redirects').trim().split('\n');
+  assert(routes.includes('/library / 200'), 'Serve the full homepage at /library');
+  assert(routes.includes('/library/ /library 301'), 'Keep asset paths relative to the root');
   const offline = read('iam-refresher-general.html');
   const hero = 'iam-fingerprint.png';
   const visibleMarkup = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
