@@ -47,7 +47,7 @@ header nav [aria-pressed=true]:after,.tabs [aria-pressed=true]:after{content:"";
 #main .hero h1{font:400 clamp(2.55rem,4.3cqw,3.95rem)/1.12 Lora,serif;letter-spacing:-.057em}
 .hero em{color:var(--a)}
 .hero p{margin:10px 0 23px;font-size:1.0625rem;letter-spacing:-.012em}
-.art{position:absolute;width:56%;right:-6.4%;top:50%;transform:translateY(-50%);mask-image:linear-gradient(to right,transparent,black 21%,black 90%,transparent);pointer-events:none}
+.art{position:absolute;width:56%;height:auto;object-fit:contain;right:-6.4%;top:50%;transform:translateY(-50%);mask-image:linear-gradient(to right,transparent,black 21%,black 90%,transparent);pointer-events:none}
 .search{height:43px;padding:0 13px;border-radius:9px;background:var(--panel);border:1px solid var(--line);color:var(--muted);width:100%;gap:11px}
 .search input{width:100%;min-width:0;flex:1;border:none;outline:0;background:none;color:var(--ink);padding:0;font-size:1rem}
 .search input::placeholder{color:var(--muted)}

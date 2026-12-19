@@ -144,7 +144,8 @@ function progressDialog() {
   $('progress').showModal();
 }
 document.querySelectorAll('[data-icon]').forEach(slot=>{slot.outerHTML=I(slot.dataset.icon)});
-$('art').innerHTML=art();
+// The standalone file draws its own SVG. Keep the hosted image in the DOM.
+if (!$('art').firstElementChild) $('art').innerHTML=art();
 $('theme-toggle').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 function focusSearch() {
   if ($('view-filters').hidden) setView('roadmap');

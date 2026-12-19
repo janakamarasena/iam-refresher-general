@@ -10,6 +10,7 @@ from shutil import copyfile
 
 PUBLIC_URL = 'https://iam-refresher.byj3k.xyz/'
 SHARE_IMAGE = 'iam-refresher-atlas.jpg'
+HERO_IMAGE = 'iam-fingerprint.png'
 OFFLINE_FILE = 'iam-refresher-general.html'
 DIST = Path('dist')
 TITLE = 'IAM Refresher · General Edition'
@@ -91,6 +92,7 @@ def render(data, web=False):
         'FAVICON': data_url('image/svg+xml', Path('brand-icon.svg')),
         'STYLES': f'<style>\n{css}\n</style>',
         'LIBRARY': inline,
+        'HERO_ART': '',
         'NO_SCRIPT': '',
         'DOWNLOAD': '',
         'UPDATED': html.escape(data['edition']['updated']),
@@ -122,10 +124,15 @@ def render(data, web=False):
     offline = page()
     if web:
         (DIST / OFFLINE_FILE).write_text(offline, encoding='utf-8')
+        copyfile(Path('assets') / HERO_IMAGE, DIST / HERO_IMAGE)
         # Give crawlers one canonical page, even when the library is mirrored.
         (DIST / 'sitemap.xml').write_text(
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            f'<url><loc>{PUBLIC_URL}</loc></url></urlset>\n', encoding='utf-8')
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+            f'  <url><loc>{PUBLIC_URL}</loc>\n'
+            f'    <image:image><image:loc>{PUBLIC_URL}{SHARE_IMAGE}</image:loc></image:image>\n'
+            f'    <image:image><image:loc>{PUBLIC_URL}{HERO_IMAGE}</image:loc></image:image>\n'
+            '  </url>\n</urlset>\n', encoding='utf-8')
         (DIST / 'robots.txt').write_text(f'Sitemap: {PUBLIC_URL}sitemap.xml\n', encoding='utf-8')
         sheet = asset('css', css)
         script = asset('js', f"'use strict';\nconst DATA={curriculum};\n{code}")
@@ -134,11 +141,12 @@ def render(data, web=False):
             LIBRARY=f'<script src="{script}"></script>',
             FAVICON='favicon.ico',
             DOWNLOAD=f' data-file="{OFFLINE_FILE}"',
-            NO_SCRIPT=(
-                '<noscript><p>Enable JavaScript to explore the IAM standards library.</p>'
-                f'<img src="{SHARE_IMAGE}" width="1200" height="630" '
-                f'style="max-width:100%;height:auto" alt="{html.escape(IMAGE_ALT)}"></noscript>'
+            # Some preview services select an actual page image instead of og:image.
+            HERO_ART=(
+                f'<img class="art" src="{HERO_IMAGE}" width="1240" height="530" '
+                'alt="A blue fingerprint over a stack of identity credentials">'
             ),
+            NO_SCRIPT='<noscript><p>Enable JavaScript to explore the IAM standards library.</p></noscript>',
         )
     (DIST / 'index.html').write_text(page() if web else offline, encoding='utf-8')
     print('General Edition built:', (DIST / 'index.html').stat().st_size, 'bytes')

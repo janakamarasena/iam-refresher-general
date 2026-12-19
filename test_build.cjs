@@ -23,6 +23,16 @@ function readBuild() {
   assert(firstKB.includes('<title>') && html.substring(0,4096).includes('</head>'));
   assert(html.includes('data-file="iam-refresher-general.html"'));
   const offline = read('iam-refresher-general.html');
+  const hero = 'iam-fingerprint.png';
+  const visibleMarkup = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+  assert(visibleMarkup.includes('<div id="art"><img class="art" src="' + hero + '"'));
+  assert(!offline.includes('src="' + hero + '"'), 'Offline artwork must be self-contained');
+  const png = fs.readFileSync('dist/' + hero);
+  assert.equal(png.readUInt32BE(0), 0x89504e47);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1240, 530]);
+  for (const src of [image, url + hero]) {
+    assert(read('sitemap.xml').includes('<image:loc>' + src + '</image:loc>'));
+  }
   const css = read(html.match(/rel="stylesheet" href="(library-[a-f0-9]+\.css)"/)[1]);
   const js = read(html.match(/<script src="(library-[a-f0-9]+\.js)"/)[1]);
   new (require('node:vm').Script)(js);

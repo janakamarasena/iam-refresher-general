@@ -28,6 +28,10 @@ Use the default build for the committed `dist/` files.
 The canonical URL is https://iam-refresher.byj3k.xyz/. Keep the GitHub Pages
 mirror compatible with its project path. The link card uses the 1200 × 630
 JPEG rendered from `assets/preview.html` and the existing Atlas artwork.
+The hosted hero also uses a regular image for readers that select artwork
+from the page. When changing `art()` in `atlas-art.js`, export it at 1240 × 530
+on a transparent background as `assets/iam-fingerprint.png`. The offline
+download continues to draw the same SVG without network requests.
 Keep old preview image URLs available for cached links.
 
 Publish the contents of `dist/` to any static host. The site has no server,
