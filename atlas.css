@@ -54,6 +54,21 @@ header nav [aria-pressed=true]:after,.tabs [aria-pressed=true]:after{content:"";
 kbd{min-width:24px;text-align:center;padding:4px;background:var(--sub);border:1px solid var(--line);border-radius:5px;font:.8rem var(--mono)}
 .hero .search{width:min(530px,53%);height:54px;border-radius:12px;padding:0 16px;border-color:color-mix(in srgb,var(--line),var(--a) 13%);box-shadow:0 3px 8px #35528a09,0 7px 22px #35528a0a;gap:13px}
 .search:focus-within,.hero .search:focus-within{border-color:var(--a);box-shadow:0 0 0 3px var(--tint)}
+#library-guide{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:.93rem;color:var(--body)}
+#library-guide summary{display:flex;align-items:center;gap:10px;border-radius:11px;background:var(--sub);padding:12px 44px 12px 17px}
+#library-guide summary:hover,#library-guide[open] summary{background:var(--tint)}
+#library-guide[open] summary{border-radius:11px 11px 0 0}
+#library-guide summary:after{right:18px;top:50%;transform:translateY(-50%)}
+.guide-paths{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:18px 20px}
+#library-guide h2{font-size:1rem;margin:0 0 5px}
+#library-guide strong,#library-guide h2{color:var(--ink)}
+.guide-tools{border-top:1px solid var(--line);margin:0 20px;padding:13px 0;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:.86rem}
+.guide-tools span{display:flex;align-items:center;gap:7px}
+.guide-tools svg{width:16px;height:16px;color:var(--a)}
+@container (max-width:800px){
+ .guide-paths{grid-template-columns:1fr;padding:15px;gap:14px}
+ .guide-tools{margin:0 15px;flex-direction:column}
+}
 .areaTop{margin:28px 0 15px}
 .areaTop h2{font-size:1.3rem}
 .all{padding:6px 12px;color:var(--a);font-weight:700;border-radius:22px}

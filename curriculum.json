@@ -4716,12 +4716,23 @@
   ],
   "edition": {
     "title": "IAM Refresher · General Edition",
-    "updated": "17 December 2026",
-    "version": "1.34",
+    "updated": "22 December 2026",
+    "version": "1.35",
     "purpose": "Refresh your IAM domain knowledge, with emphasis on developments from roughly the past two years. Connect mechanisms, architecture, trade-offs and open problems to the IAM experience you already have.",
     "scope": "The global P0 checklist is the complete core route. Topic filters are another view of the same items; completion and notes follow the item. P1 adds breadth, P2 adds optional depth, and Frontier stays separate."
   },
   "changelog": [
+    {
+      "version": "1.35",
+      "date": "22 December 2026",
+      "title": "A quick guide to the library",
+      "entries": [
+        {
+          "kind": "Added",
+          "text": "Open How to use this library below the Topics search bar for tips on choosing a priority, finding key readings and saving topics."
+        }
+      ]
+    },
     {
       "version": "1.34",
       "date": "17 December 2026",

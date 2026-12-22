@@ -264,6 +264,7 @@ header nav .icon-frontier{display:block;width:1em;height:1em;stroke-width:2;tran
  .resource-controls .seg button{padding-inline:2px}
 }
 @media print{
+ #library-guide{display:none!important}
  header,footer,.skip,.hero .search,.hero .art,.ib,.seg,.actions,.hide,.endTopic,.journey-back,.topic-return,.areaTop,.areas,.notepad,.sample .claims{display:none!important}
  #view,#view.dark{--bg:white;--panel:white;--sub:white;--ink:black;--body:#141414;--muted:#222;--a:#124993;--tint:white;color-scheme:light;overflow:visible}
  #main,#view{container-type:normal}

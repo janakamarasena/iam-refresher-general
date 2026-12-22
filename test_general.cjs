@@ -28,8 +28,13 @@ const {data,boot}=require('./site-test.cjs')(html);
  assert.equal((a.element('content').innerHTML.match(/★ KEY READING/g)||[]).length,Object.values(data.resources).filter(r=>r.must).length);
  a.click({mode:'critical'});a.click({view:'roadmap'});
  a.run("query='predicate nonexistxyz';render()");assert(a.element('content').innerHTML.includes('No matching topics'));
+ assert(a.element('library-guide').hidden);
  a.run("query='';render()");
- for(const v of ['resources','changelog','frontier','usecases']){a.click({view:v});assert(a.element('content').innerHTML.length>100,v)}
+ assert(!a.element('library-guide').hidden);
+ for(const v of ['resources','changelog','frontier','usecases']){
+  a.click({view:v});assert(a.element('content').innerHTML.length>100,v);
+  assert(a.element('library-guide').hidden,v);
+ }
  a.click({view:'frontier'});assert(a.element('content').innerHTML.includes('Frontier'));
  a.run("applyTheme('dark')");assert.equal(a.run('document.documentElement.dataset.theme'),'dark');
  a.run("applyTheme('light')");assert.equal(a.run('document.documentElement.dataset.theme'),'light');

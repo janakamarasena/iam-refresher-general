@@ -115,6 +115,7 @@ function render() {
   const browse=front||resources||view==='roadmap';
   $('view-filters').hidden=!browse;
   $('search-action').hidden=browse;
+  $('library-guide').hidden=view!=='roadmap'||!!query;
   $('topic-control').hidden=!browse;
   $('resource-index-tools').hidden=resources;
   $('changelog-tools').hidden=view==='changelog';
