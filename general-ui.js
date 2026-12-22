@@ -37,10 +37,15 @@ function toast(message){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storageOK=false;toast('Storage is unavailable. Export progress to keep your work.')}updateProgress()}
 function priorityAllowed(i){return mode==='critical'?i.priority==='P0':mode==='integrated'?i.priority!=='P2':true}
 function topicAllowed(i){return topic==='all'||i.topicIds?.includes(topic)}
-function matches(i){
- const text=[i.title,i.description,...(DATA.topicEnhancements[i.id]?.modelBrief.points||[]).flatMap(p=>[p.label,p.text]),...scopeText(i),...(i.resources||[]).map(k=>{const r=resourceRecord(k,i);return r.title+' '+r.focus}),...briefsAt(i.id).flatMap(b=>[b.title,b.description,...b.learning,...b.reading.map(r=>r.focus)]),...(i.studySections||[]).map(f=>f.text)].join(' ').toLowerCase();
+function searchMatches(text){
  const compact=value=>value.replace(/[\s.\-_/]+/g,'');
- return !query||text.includes(query)||(compact(query)&&compact(text).includes(compact(query)))
+ const needle=compact(query);
+ const lower=text.toLowerCase();
+ return !query||lower.includes(query)||!!needle&&compact(lower).includes(needle);
+}
+function matches(i){
+ const text=[i.title,i.description,...(i.aliases||[]),...(DATA.topicEnhancements[i.id]?.modelBrief.points||[]).flatMap(p=>[p.label,p.text]),...scopeText(i),...(i.resources||[]).map(k=>{const r=resourceRecord(k,i);return r.title+' '+r.focus}),...briefsAt(i.id).flatMap(b=>[b.title,b.description,...b.learning,...b.reading.map(r=>r.focus)]),...(i.studySections||[]).map(f=>f.text)].join(' ').toLowerCase();
+ return searchMatches(text);
 }
 function permitted(i){return priorityAllowed(i)&&topicAllowed(i)}
 function itemLabel(id){const i=itemMap.get(id);return i.badgeLabel||(i.priority==='P0'?'P0 #'+i.number:i.priority==='P1'?'P1 #'+i.number:'P2 #'+id.slice(1))}
@@ -58,7 +63,7 @@ function heading(title,subtitle,action=''){return '<div class="print-title">IAM 
 function badge(i){return '<span class="pill '+(i.priority==='P1'?'p1':i.priority==='P2'?'p2':'')+'">'+esc(itemLabel(i.id))+'</span>'}
 function resourceGuidanceHTML(resource){
  const names={targeted:'Focus on',skim:'Skim'};
- return (resource.guidance||[]).map(g=>'<div class="resource-guidance hint"><strong>'+esc(names[g.kind])+':</strong><ul class="resource-guidance-links" role="list">'+g.links.map(l=>'<li><a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a></li>').join('')+'</ul><p>'+esc(g.takeaway)+'</p></div>').join('');
+ return (resource.guidance||[]).map(g=>'<div class="resource-guidance hint"><strong>'+esc(names[g.kind])+':</strong><ul class="resource-guidance-links" role="list">'+g.links.map(l=>'<li><a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a></li>').join('')+'</ul>'+(g.takeaway?'<p>'+esc(g.takeaway)+'</p>':'')+'</div>').join('');
 }
 function resourceHTML(key,item=null){const r=resourceRecord(key,item);return '<div class="resource-link reading"><span class="treatment">'+esc(r.treatment)+'</span><div><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+' ↗</a>'+(r.must?'<span class="must key">★ KEY READING</span>':'')+'<p>'+esc(r.focus)+'</p>'+resourceGuidanceHTML(r)+verificationHTML(r)+(r.companions||[]).filter(c=>c.title!=='Original source URL').map(c=>'<a class="companion-link" href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title.replace('Verified IETF HTML','IETF HTML'))+' ↗</a>').join('')+'</div></div>'}
 function notesHTML(id,label,placeholder){return '<label class="note-label">'+label+'<textarea class="note-field" data-note="'+esc(id)+'" placeholder="'+esc(placeholder)+'">'+esc(state.notes[id]||'')+'</textarea></label>'}
@@ -95,7 +100,7 @@ function phaseMap(){
  }).join('')+'</div>';
 }
 function sequenceRows(phase){const rows=[];for(const p of DATA.p0.filter(i=>i.phase===phase))rows.push(p,...DATA.overlays.filter(o=>o.after===p.number));if(phase===6)rows.push(...DATA.depth);return rows}
-function allowedResources(){const keys=new Set(all.filter(permitted).flatMap(i=>i.resources));if(mode==='full'){DATA.reference.filter(r=>topicAllowed(r)).forEach(r=>r.resources.forEach(k=>keys.add(k)));if(topic==='all')learningResources.forEach(r=>keys.add(r.id))}return learningResources.filter(r=>keys.has(r.id)&&(!query||(r.title+' '+r.focus+' '+r.url).toLowerCase().includes(query))&&(reading==='all'||r.treatment===reading||DATA.overlays.some(o=>permitted(o)&&o.reading?.[r.id]&&resourceRecord(r.id,o).treatment.split(' ')[0]===reading)))}
+function allowedResources(){const keys=new Set(all.filter(permitted).flatMap(i=>i.resources));if(mode==='full'){DATA.reference.filter(r=>topicAllowed(r)).forEach(r=>r.resources.forEach(k=>keys.add(k)));if(topic==='all')learningResources.forEach(r=>keys.add(r.id))}return learningResources.filter(r=>keys.has(r.id)&&searchMatches(r.title+' '+r.focus+' '+r.url)&&(reading==='all'||r.treatment===reading||DATA.overlays.some(o=>permitted(o)&&o.reading?.[r.id]&&resourceRecord(r.id,o).treatment.split(' ')[0]===reading)))}
 function contextualReading(r){const use=DATA.overlays.filter(o=>permitted(o)&&o.reading?.[r.id]);return use.length?'<div class="context-reading">'+use.map(o=>'<div>'+esc(itemLabel(o.id))+': '+esc(resourceRecord(r.id,o).treatment)+'</div>').join('')+'</div>':''}
 function resourcesView(){const rows=allowedResources();return heading('The resource library',rows.length+' resources in this priority and topic scope.','<button type="button" class="browse-shortcut" data-view="roadmap">← Back to topics</button>')+'<div class="resource-controls">'+scopes()+'<label>Reading approach <select id="reading"><option value="all">All approaches</option>'+['READ','TARGETED','SKIM','REFERENCE'].map(t=>'<option '+(reading===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label><span class="subtle">READ = understand · TARGETED = focus areas · SKIM = direction · REFERENCE = consult when needed</span></div><div class="resource-grid">'+rows.map(r=>'<article class="resource-card '+(r.must?'must-card':'')+'"><div class="meta"><span class="treatment">'+esc(r.treatment)+'</span>'+(r.must?'<span>★ KEY READING</span>':'')+'</div><h3>'+esc(r.title)+'</h3><p>'+esc(r.focus)+'</p>'+resourceGuidanceHTML(r)+contextualReading(r)+verificationHTML(r)+'<div class="resource-footer"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">Open resource ↗</a><span class="places">'+esc(all.filter(i=>i.resources.includes(r.id)).map(i=>itemLabel(i.id)).join(', ')||'Reference shelf')+'</span></div>'+(r.companions||[]).filter(c=>c.title!=='Original source URL').map(c=>'<p><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.title.replace('Verified IETF HTML','IETF HTML'))+' ↗</a></p>').join('')+'</article>').join('')+'</div>'+(rows.length?'':'<div class="empty">No matching resources. Change the topic, priority or reading-approach filter.</div>')}
 function referenceShelf(){const refs=DATA.reference.filter(r=>!r.historical&&topicAllowed(r)&&(!query||(r.title+' '+r.topics+' '+r.note).toLowerCase().includes(query)));return heading('Additional references','Resources on adjacent IAM topics.')+'<div class="two-col">'+refs.map(r=>'<article class="text-card"><h3>'+esc(r.title)+'</h3><p>'+esc(r.topics)+'</p><p>'+esc(r.note)+'</p>'+r.resources.map(k=>resourceHTML(k)).join('')+'</article>').join('')+'</div>'}
@@ -196,6 +201,11 @@ document.addEventListener('click',e=>{
  if(d.journeyNext){moveJourney(1);return}
  if(d.journeyMap){$('journey-map-title').focus({preventScroll:true});$('journey-map-title').scrollIntoView({block:'start'});return}
  if(d.resourceIndex){openResourceIndex();return}
+ if(d.findFrontier){
+   frontierSearch=$('search').value;
+   frontierCategory=frontierStage='all';
+   setView('frontier');return;
+ }
  if(d.view){
    const segment=b.closest?.('.seg');
    if(segment)refreshControl(b,()=>setView(d.view,true));else setView(d.view);

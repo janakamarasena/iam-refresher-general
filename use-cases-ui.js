@@ -7,6 +7,12 @@ function journeyRelation(role){return ({chosen:'Selected path',optional:'Optiona
 function journeySpec(id){return currentJourney().specifications.find(s=>s.id===id)}
 // Each selector uses the same area tone as Topics and Frontier.
 const journeysStyle={
+ 'managed-tools':[4,'AI SaaS',['agents','authn','authz','app']],
+ 'lost-key':[0,'Recovery',['user','app','authn','authn']],
+ 'signal-response':[0,'Signals',['authn','flows','app','grid']],
+ 'partner-access':[1,'Partner',['lifecycle','authn','app','grid']],
+ 'workload-hop':[5,'Workload',['lifecycle','authz','authz','grid']],
+ 'payment-proof':[3,'Payment',['app','grid','authz','user']],
  'secure-session':[0,'Access',['app','grid','authz','flows']],
  'credential-onboarding':[2,'Wallets',['bank','wallets','authz','app']],
  'employee-lifecycle':[5,'Lifecycle',['user','lifecycle','grid','flows']],

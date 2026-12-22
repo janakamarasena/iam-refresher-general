@@ -5,26 +5,53 @@ const {data,boot}=require('./site-test.cjs')(html);
  const untouchedConference=JSON.stringify({done:{p01:true},notes:{p01:'conference only'},matrix:{0:true}});
  const storage=new Map([['iam-comeback-v1',untouchedConference]]);
  let a=boot(storage);
+ const lookup=boot();
+ for(const [id,terms] of Object.entries({
+  p30:['id jag','id-jag','idjag','xaa','cross app access','identity assertion jwt authorization grant'],
+  p37:['spiffe oauth','oauth spiffe client authentication','jwt-svid','x509-svid','wit-svid'],
+  p35:['mcp ema','enterprise managed authorization']
+ })){
+  for(const term of terms){
+   lookup.run('query='+JSON.stringify(term)+';render()');
+   assert(lookup.element('content').innerHTML.includes('id="session-'+id+'"'),term);
+  }
+ }
+ lookup.element('search').value='deferred token';
+ lookup.run("query='deferred token';render()");
+ assert(lookup.element('content').innerHTML.includes('data-find-frontier'));
+ lookup.click({findFrontier:'1'});
+ assert(lookup.element('content').innerHTML.includes('f-new-dtr'));
+ lookup.click({view:'roadmap'});
+ assert.equal(lookup.run('query'),'deferred token');
+ const entries=[...data.p0,...data.overlays,...data.depth];
+ assert.equal(new Set(entries.map(i=>i.id)).size,65);
+ for(const i of entries){
+  const e=data.topicEnhancements[i.id];
+  for(const id of e.relatedTopics||[])assert(entries.some(r=>r.id===id),id);
+  for(const ref of [e.journey,...(e.additionalJourneys||[])].filter(Boolean))
+   assert(data.journeys.find(j=>j.id===ref.id)?.stages.some(step=>step.id===ref.step),i.id);
+ }
+
  assert.equal(a.run('mode'),'critical');assert.equal(a.run('topic'),'all');
- assert.equal(a.run('all.filter(permitted).length'),29);
+ assert.equal(a.run('all.filter(permitted).length'),38);
  assert(!a.element('content').innerHTML.includes('IIW Crash Course'));
- a.click({topic:'wallets'});const n=a.run('all.filter(permitted).length');assert(n>0&&n<29);
+ a.click({topic:'wallets'});const n=a.run('all.filter(permitted).length');assert(n>0&&n<38);
  a.click({open:'p05'});assert(!a.element('details-p05').hidden);
  assert(a.element('content').innerHTML.includes('brief-ci2'));
  a.click({complete:'p05'});assert.equal(a.run('state.done.p05'),true);
  a.listeners.input({target:{dataset:{note:'p05'},value:'same note across views'}});
  a.click({topic:'all'});assert.equal(a.run('state.notes.p05'),'same note across views');
- a.click({mode:'integrated'});assert.equal(a.run('all.filter(permitted).length'),35);
- a.click({mode:'full'});assert.equal(a.run('all.filter(permitted).length'),39);
- a.click({view:'frontier'});assert(a.element('content').innerHTML.includes('24 of 24 topics'));
+ a.click({mode:'integrated'});assert.equal(a.run('all.filter(permitted).length'),55);
+ a.click({mode:'full'});assert.equal(a.run('all.filter(permitted).length'),65);
+ a.click({view:'frontier'});assert(a.element('content').innerHTML.includes('34 of 34 topics'));
  assert(!a.element('content').innerHTML.includes('Event relevance'));
  assert.equal(a.run('tracked.some(i=>i.id.startsWith("f-"))'),false);
- a.click({frontierCategory:'Wallets & privacy'});assert(a.element('content').innerHTML.includes('6 of 24 topics'));
- a.click({frontierReset:'1'});assert(a.element('content').innerHTML.includes('24 of 24 topics'));
+ a.click({frontierCategory:'Wallets & privacy'});assert(a.element('content').innerHTML.includes('8 of 34 topics'));
+ a.click({frontierReset:'1'});assert(a.element('content').innerHTML.includes('34 of 34 topics'));
  assert(!a.element('content').innerHTML.includes('id="frontier-category"'));assert(!a.element('content').innerHTML.includes('Start with six'));
  a.click({briefJump:'ca5'});assert.equal(a.run('view'),'roadmap');assert(a.run("opened.has('p28')&&opened.has('ca5')"));
  assert(a.element('content').innerHTML.includes('never sees the original')||a.element('content').innerHTML.includes('original user'));
- a.click({mode:'full'});a.click({view:'resources'});assert.equal(a.run('allowedResources().length'),110);
+ a.click({mode:'full'});a.click({view:'resources'});assert.equal(a.run('allowedResources().length'),166);
  assert.equal((a.element('content').innerHTML.match(/★ KEY READING/g)||[]).length,Object.values(data.resources).filter(r=>r.must).length);
  a.click({mode:'critical'});a.click({view:'roadmap'});
  a.run("query='predicate nonexistxyz';render()");assert(a.element('content').innerHTML.includes('No matching topics'));
@@ -81,9 +108,9 @@ const {data,boot}=require('./site-test.cjs')(html);
  assert.equal(index.run('allowedResources().length'),Object.keys(data.resources).length);
  // Completion counts active topics only, while exports and imports retain legacy records.
  a.run("view='roadmap';query='';topic='all';mode='critical';state.done={};state.done.p01=true;state.done.s1=true;render()");
- assert.equal(a.element('p0-progress').textContent,'1 of 29 P0 topics complete');
- assert(a.run('phaseMap()').includes('1 / 5 topics reviewed'));
- for(const [m,n] of [['critical',29],['integrated',35],['full',39]]){a.run("mode="+JSON.stringify(m)+";topic='all';query=''");assert.equal(a.run('DATA.phases.reduce((n,p)=>n+phaseRows(p.id).length,0)'),n)}
+ assert.equal(a.element('p0-progress').textContent,'1 of 38 P0 topics complete');
+ assert(a.run('phaseMap()').includes('1 / 10 topics reviewed'));
+ for(const [m,n] of [['critical',38],['integrated',55],['full',65]]){a.run("mode="+JSON.stringify(m)+";topic='all';query=''");assert.equal(a.run('DATA.phases.reduce((n,p)=>n+phaseRows(p.id).length,0)'),n)}
  // Every brief renders in a reachable topic, with its readings and note ID intact.
  const args=/data-original="([^"]+)"/g;
  const visible=a.element('content').innerHTML;
@@ -132,7 +159,7 @@ const {data,boot}=require('./site-test.cjs')(html);
  for(const j of data.journeys){
   a.click({journey:j.id});assert.equal(a.run('currentJourney().id'),j.id);
   assert(a.element('content').innerHTML.includes(j.title));
-  assert.equal((a.element('content').innerHTML.match(/data-journey="/g)||[]).length,5);
+  assert.equal((a.element('content').innerHTML.match(/data-journey="/g)||[]).length,11);
   for(const s of j.stages){
    a.click({journeyStep:s.id});assert.equal(a.run('journeyStep'),s.id);
    assert(a.element('journey-detail').innerHTML.includes(s.title));
@@ -161,7 +188,7 @@ const {data,boot}=require('./site-test.cjs')(html);
  a.click({journeyStep:'not-a-stage'});assert.equal(a.run('journeyStep'),'present');
  assert.equal(a.run('JSON.stringify(state)'),journeyState);assert.equal(a.run('learningResources.length'),resourceTotal);
  assert(!/@keyframes|animation\s*:|<animate\b|stroke-dashoffset/.test(fs.readFileSync('use-cases.css','utf8')+fs.readFileSync('use-cases-ui.js','utf8')));
- console.log('Journeys PASS: all five selectors; 30 sections; 20 failure cases; per-journey selection retained; keyboard activation; curriculum links; no progress changes or animated connectors.');
+ console.log('Journeys PASS: 11 selectors; 54 sections; 44 failure cases; per-journey selection retained; keyboard activation; curriculum links; no progress changes or animated connectors.');
 
  // One topic's additional treatment retains every original reading, note and worked example.
  const p06=data.p0.find(i=>i.id==='p06'),sample=data.topicEnhancements.p06;
@@ -257,7 +284,7 @@ const {data,boot}=require('./site-test.cjs')(html);
   }
  }
  // A source refresh changes readings and Frontier, never completion IDs.
- assert.deepStrictEqual([data.p0.length,data.overlays.length,data.depth.length],[29,6,4]);
+ assert.deepStrictEqual([data.p0.length,data.overlays.length,data.depth.length],[38,17,10]);
  const extra=['jwtassertions','nisttokens','scimcursor','scimdevices','pqmigration','pqml','haipconform','a2amcpsec'];
  assert.equal(extra.length,8);
  assert(extra.every(k=>data.resources[k]&&!data.resources[k].must));
@@ -284,7 +311,7 @@ const {data,boot}=require('./site-test.cjs')(html);
   for(const s of j.stages)assert(s.specs.every(id=>j.specifications.some(x=>x.id===id)));
  }
  // Foundations lead into the report example without changing legacy progress or the older use cases.
- assert(html.includes('id="resource-total">110</b><span>resources</span>'));
+ assert(html.includes('id="resource-total">166</b><span>resources</span>'));
  assert(!html.includes('curriculum resources'));
  assert(a.run('phaseMap()').includes('Identity &amp; authorization foundations'));
  assert.equal(a.run("sequenceRows(1).findIndex(i=>i.id==='p29')+1"),a.run("sequenceRows(1).findIndex(i=>i.id==='p02')"));
@@ -379,5 +406,5 @@ const {data,boot}=require('./site-test.cjs')(html);
  assert.deepStrictEqual(offline.data,data);
  assert(offline.boot().element('content').innerHTML.includes('id="session-p01"'));
  console.log('Atlas PASS: Frontier questions, sources and column positions, journey links, bookmarks, theme, progress transfer and standalone boot.');
- console.log('Application PASS: cleaned navigation and copy; scope-consistent phase counts; 29-topic P0; archived exercise records; 110 public resources; preserved study notes;  scripts; complete global P0; six topic views; shared progress/notes; integrated briefs; priority/resource scopes; separate Frontier; all views; legacy import/reload; themes; no embedded conference archive.');
+ console.log('Application PASS: cleaned navigation and copy; scope-consistent phase counts; 38-topic P0; archived exercise records; 166 public resources; preserved study notes;  scripts; complete global P0; six topic views; shared progress/notes; integrated briefs; priority/resource scopes; separate Frontier; all views; legacy import/reload; themes; no embedded conference archive.');
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -1,6 +1,6 @@
 .journeys.wrap{width:min(92%,1330px);padding-top:23px}
 .journeys>.link{margin-bottom:16px}
-.cases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .mobileRoute{display:none}
 .ctl .i{color:var(--a)}
 .ctl:hover,.ctl[aria-pressed=true]{background:var(--tint);border-color:var(--a);color:var(--a)}

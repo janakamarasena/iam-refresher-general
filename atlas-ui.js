@@ -100,10 +100,12 @@ function roadmap() {
       <div class="rows">${rows.map(session).join('')}</div></section>`;
   }).join('');
   const others=query && all.some(i=>!priorityAllowed(i)&&topicAllowed(i)&&matches(i));
-  const direct=query?learningResources.filter(r=>r.title.toLowerCase().includes(query)).slice(0,5):[];
+  const frontierCount=query?DATA.frontier.topics.filter(frontierSearchMatch).length:0;
+  const direct=query?learningResources.filter(r=>searchMatches(r.title)).slice(0,5):[];
   return `<div class="resultTop flex"><h2 aria-live="polite">${esc(title)} <sup>${count}</sup></h2>
     <div class="options flex">${scopes()}<button class="hide" data-hide-done="1" aria-pressed="${hideDone}">${I(hideDone?'check':'circle',16)}Hide reviewed</button></div></div>
     ${direct.length?`<div class="direct">${direct.map(r=>sampleCitation(r.url,r.title)).join('')}</div>`:''}
+    ${frontierCount?'<button class="control" data-find-frontier="1">Search Frontier ('+frontierCount+')</button>':''}
     ${others?'<button class="control" data-mode="full">Include matches from other priorities</button>':''}
     ${phases || '<div class="empty"><h3>No matching topics</h3><button class="control" data-clear="1">Reset filters</button></div>'}
     ${mode==='full'?referenceShelf():''}`;

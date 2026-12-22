@@ -1,7 +1,7 @@
 # IAM Refresher · General Edition
 
 [IAM Refresher](https://iam-refresher.byj3k.xyz/) is a reference library for identity and access management standards. Browse topics
-by priority or area, explore five interactive use cases, and follow emerging
+by priority or area, explore eleven interactive use cases, and follow emerging
 work in Frontier. Open any topic in place, save it for later or mark it reviewed.
 The progress circle opens notes and progress tools, group navigation and a guide
 to the priority levels. Find **All resources** and **Changelog** in the footer.
@@ -50,7 +50,7 @@ public library without personal progress.
 Open the rebuilt `dist/index.html` directly in a browser. See [AGENTS.md](AGENTS.md)
 for the design decisions, source layout and browser checks.
 
-Run this additional comparison with the pre-Atlas version in Git history.
+The following comparison is specific to the Atlas migration through v1.35. It expects the frozen v1.33 curriculum. The v2.0 standards refresh adds topics, references and journeys and updates draft status, so use the migration check on the earlier revision only.
 
 ```sh
 node test_preservation.cjs
