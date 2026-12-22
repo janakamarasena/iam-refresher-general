@@ -31,6 +31,7 @@ const {data,boot}=require('./site-test.cjs')(html);
  assert(a.element('library-guide').hidden);
  a.run("query='';render()");
  assert(!a.element('library-guide').hidden);
+ assert(/<details[^>]*id="library-guide"[^>]*\bopen\b/.test(html),'Guide starts expanded');
  for(const v of ['resources','changelog','frontier','usecases']){
   a.click({view:v});assert(a.element('content').innerHTML.length>100,v);
   assert(a.element('library-guide').hidden,v);
